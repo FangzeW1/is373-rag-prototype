@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export default function Home() {
   const [question, setQuestion] = useState("");
@@ -9,12 +9,17 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const inFlight = useRef(false);
+
   async function ask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!question.trim() || loading) return;
+    if (!question.trim() || inFlight.current) return;
+    inFlight.current = true;
 
     setLoading(true);
-    setAnswer("");
+    const previousAnswer = answer;
+    let nextAnswer = "";
+    let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
 
     try {
@@ -24,9 +29,23 @@ export default function Home() {
         body: JSON.stringify({ question }),
       });
 
-      if (!response.ok || !response.body) {
-        const data = await response.json();
-        throw new Error(data.error || "Request failed.");
+      if (!response.ok) {
+        if (response.status === 429) {
+          const data = await response.json().catch(() => null);
+          failureMessage = data?.error === "Hourly demo limit reached. Try again later."
+            ? "The hourly demo limit has been reached. Please try again later."
+            : data?.error === "Demo is busy. Try again shortly."
+              ? "The demo is answering another question. Please try again shortly."
+              : "The demo is temporarily rate-limited. Please wait a moment before trying again.";
+        } else if (response.status === 400 || response.status === 413) {
+          failureMessage = "Please enter a valid question of up to 2,000 characters.";
+        } else if (response.status >= 500) {
+          failureMessage = "The demo service is temporarily unavailable. Please try again shortly.";
+        }
+        throw new Error("HTTP " + response.status);
+      }
+      if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
+        throw new Error("Unexpected response format");
       }
 
       const reader = response.body.getReader();
@@ -54,7 +73,8 @@ export default function Home() {
               const token = parsed.choices?.[0]?.delta?.content;
 
               if (typeof token === "string") {
-                setAnswer((previous) => previous + token);
+                nextAnswer += token;
+                setAnswer(nextAnswer);
               }
             } catch {
               // Ignore incomplete or non-JSON stream events.
@@ -62,8 +82,11 @@ export default function Home() {
           }
         }
       }
+      if (!nextAnswer.trim()) throw new Error("Empty response");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error.");
+      console.warn("Demo request failed:", err);
+      setAnswer(previousAnswer);
+      setError(failureMessage);
     } finally {
       // Remove standalone AI-generated source citations.
       // Keep the program-generated "Retrieved sources" line.
@@ -77,6 +100,7 @@ export default function Home() {
           .trim()
       );
 
+      inFlight.current = false;
       setLoading(false);
     }
   }
@@ -118,17 +142,25 @@ export default function Home() {
             borderRadius: 8,
             background: "#245fc4",
             color: "white",
-            cursor: "pointer",
+            cursor: loading ? "wait" : "pointer",
+            opacity: loading || !question.trim() ? 0.65 : 1,
           }}
         >
           {loading ? "Generating..." : "Send"}
         </button>
       </form>
 
-      {error && <p style={{ color: "#c33" }}>Error: {error}</p>}
+      {error && (
+        <div role="alert" style={{ marginTop: 16, padding: 14, border: "1px solid #e5c98b", borderRadius: 8, background: "#fff8e8", color: "#674900" }}>
+          <strong>Demo notice</strong>
+          <p style={{ margin: "4px 0 0" }}>{error}</p>
+          {answer && <p style={{ margin: "4px 0 0" }}>Your previous response is shown below.</p>}
+        </div>
+      )}
+      {loading && <p role="status">Retrieving documents and generating a response…</p>}
 
       <section style={{ marginTop: 32, whiteSpace: "pre-wrap" }}>
-        <h2>Response</h2>
+        <h2>{error && answer ? "Previous response" : "Response"}</h2>
         <p>
           {answer ||
             (loading ? "Waiting for response..." : "No response yet.")}
