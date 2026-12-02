@@ -18,6 +18,10 @@ function getEmbedder() {
   return embedderPromise;
 }
 
+let busy = false;
+let windowStart = Date.now();
+let requests = 0;
+
 export async function POST(request: NextRequest) {
   const key = process.env.GROQ_API_KEY;
 
@@ -28,8 +32,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const body = await request.json();
-  const question = body.question;
+  const raw = await request.text();
+  if (raw.length > 12000) return Response.json({ error: "Request too large." }, { status: 413 });
+  let body;
+  try { body = JSON.parse(raw); } catch {
+    return Response.json({ error: "Invalid JSON." }, { status: 400 });
+  }
+  const question = body?.question;
 
   if (
     typeof question !== "string" ||
@@ -42,6 +51,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (busy) return Response.json({ error: "Demo is busy. Try again shortly." }, { status: 429 });
+  if (Date.now() - windowStart >= 3600000) { windowStart = Date.now(); requests = 0; }
+  if (requests >= 30) return Response.json({ error: "Hourly demo limit reached. Try again later." }, { status: 429 });
+  requests++;
+  busy = true;
+  let streaming = false;
   try {
     const embedder = await getEmbedder();
 
@@ -69,6 +84,7 @@ export async function POST(request: NextRequest) {
       "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
+        signal: AbortSignal.timeout(60000),
         headers: {
           Authorization: `Bearer ${key}`,
           "Content-Type": "application/json"
@@ -138,11 +154,13 @@ export async function POST(request: NextRequest) {
         } catch (error) {
           controller.error(error);
         } finally {
+          busy = false;
           reader.releaseLock();
         }
       }
     });
 
+    streaming = true;
     return new Response(stream, {
       headers: {
         "Content-Type": "text/event-stream; charset=utf-8",
@@ -156,5 +174,7 @@ export async function POST(request: NextRequest) {
       { error: "RAG retrieval or model request failed." },
       { status: 502 }
     );
+  } finally {
+    if (!streaming) busy = false;
   }
 }
