@@ -5,14 +5,15 @@ import { pipeline } from "@huggingface/transformers";
 
 const databaseDir = path.resolve(process.cwd(), "../rag-data");
 
-let embedderPromise: ReturnType<typeof pipeline> | null = null;
+function createEmbedder() {
+  return pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+}
+
+let embedderPromise: ReturnType<typeof createEmbedder> | null = null;
 
 function getEmbedder() {
   if (!embedderPromise) {
-    embedderPromise = pipeline(
-      "feature-extraction",
-      "Xenova/all-MiniLM-L6-v2"
-    );
+    embedderPromise = createEmbedder();
   }
   return embedderPromise;
 }
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
     const table = await db.openTable("documents");
 
     const matches = await table
-      .vectorSearch(Array.from(embedding.data))
+      .vectorSearch(Array.from(embedding.data, Number))
       .limit(3)
       .toArray();
 
