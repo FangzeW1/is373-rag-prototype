@@ -1,5 +1,7 @@
 # Experiment Plan
 
+> Historical research: This page documents the original TaskNest RAG experiment. Its corpus is preserved in the [TaskNest archive](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents).
+
 **Status:** Local RAG experiment implemented and manually exercised; systematic comparisons and hosted deployment remain planned.
 
 ## Intended reader
@@ -20,7 +22,7 @@ Start with five short, permitted documents about the TaskNest prototype:
 | DOC-004 | TaskNest testing notes | Self-authored |
 | DOC-005 | TaskNest scope and limitations | Self-authored |
 
-These five project-owned Markdown documents are present in the repository's [documents folder](https://github.com/FangzeW1/is373-rag-prototype/tree/main/documents) and have been imported into local LanceDB. A source version/hash manifest remains planned.
+These five project-owned Markdown documents are present in the repository's [documents folder](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents) and have been imported into local LanceDB. A source version/hash manifest remains planned.
 
 ## Evaluation questions
 

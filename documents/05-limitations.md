@@ -1,9 +1,45 @@
-# TaskNest Scope and Limitations
+# Limitations, Trade-offs, and Future Improvements
 
-TaskNest was developed incrementally.
+## Retrieval accuracy
 
-Its first milestone was a public homepage without accounts or storage. A later milestone added authentication and a member dashboard. Another milestone introduced administrator authorization.
+Vector similarity does not guarantee factual relevance. The application retrieves three nearest chunks without an explicitly implemented minimum relevance threshold. Irrelevant passages may therefore be retrieved when a question falls outside the knowledge base.
 
-These milestones do not establish that TaskNest has a complete task-management system, production deployment, or persistent schoolwork storage.
+## Insufficient evidence
 
-The prototype should not be described as a finished commercial application. Future work could include storing assignments, deadlines, and other student planning information.
+The system prompt instructs the model to acknowledge unsupported questions. However, this is a model instruction rather than a deterministic factual verification mechanism. The application cannot guarantee that every generated statement is supported by evidence.
+
+## Source attribution
+
+Retrieved filenames show which documents contributed context to the generation request. They do not identify the exact supporting passage for each claim. More precise attribution would require additional source metadata, passage references, and verification.
+
+## Chunking trade-offs
+
+Fixed-size character chunks are simple to implement but can split sentences, headings, or related technical explanations. Overlap reduces this problem without eliminating it. Heading-aware or paragraph-aware chunking is a possible future improvement.
+
+## Retrieval alternatives
+
+The current implementation uses vector retrieval only. Keyword, graph, and hybrid retrieval have been researched but have not been systematically compared through implemented benchmarks. The selected architecture is a practical design choice rather than a proven optimal solution.
+
+## Knowledge freshness
+
+The application answers using its imported documentation rather than live repository inspection or internet search. Information can become outdated when implementation changes are not reflected in the source documents and deployed vector database.
+
+## Operational availability
+
+The demonstration runs on a resource-constrained shared virtual server and depends on an external model provider. Cold starts, resource contention, network failures, and provider limits can affect responsiveness. It is not designed as a high-availability production service.
+
+## Rate-limiting limitations
+
+The application's concurrency and hourly request counters are stored in process memory. Restarting the process resets them. The hourly limit is shared by requests handled by that process rather than maintained separately for each authenticated visitor.
+
+## Security limitations
+
+Prompt instructions and controlled source documents reduce some risks but do not eliminate prompt injection or hallucination. The application is a public educational demonstration, not a system intended to process confidential information.
+
+## Evaluation limitations
+
+Historical manual checks cover only a small collection of questions. Broader evaluation should measure retrieval relevance, answer correctness, unsupported-question handling, and consistency across paraphrased questions.
+
+## Future improvements
+
+Potential improvements include heading-aware chunking, exact passage references, relevance thresholds, retrieval benchmarks, structured evaluation cases, and operational monitoring. These are possible extensions, not currently implemented capabilities.

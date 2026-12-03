@@ -1,31 +1,31 @@
 {
-  "project": "TaskNest RAG Prototype",
-  "source_policy": "Original project summaries authored for this experiment",
+  "project": "Portfolio Technical Knowledge Explorer",
+  "source_policy": "Project-owned, non-sensitive technical documentation grounded in implementation and recorded evidence.",
   "documents": [
     {
-      "file": "01-overview.md",
-      "topic": "Product overview and initial scope",
-      "origin": "Summary of TaskNest homepage milestone"
+      "file": "01-portfolio-overview.md",
+      "topic": "Portfolio projects and service architecture",
+      "origin": "Portfolio website and project repositories"
     },
     {
-      "file": "02-authentication.md",
-      "topic": "Registration, login, sessions, and logout",
-      "origin": "Summary of TaskNest authentication milestone"
+      "file": "02-rag-architecture.md",
+      "topic": "Ingestion, embeddings, retrieval and generation",
+      "origin": "RAG implementation and technical research"
     },
     {
-      "file": "03-authorization.md",
-      "topic": "Member and administrator access control",
-      "origin": "Summary of TaskNest authorization milestone"
+      "file": "03-deployment-security.md",
+      "topic": "Hosting, container deployment and safeguards",
+      "origin": "Dockerfile, Compose configuration and API implementation"
     },
     {
-      "file": "04-testing.md",
-      "topic": "Automated and manual verification",
-      "origin": "Summary of TaskNest testing observations"
+      "file": "04-testing-development.md",
+      "topic": "Historical evaluation, development and improvement",
+      "origin": "Research evidence, deployment checks and peer feedback"
     },
     {
       "file": "05-limitations.md",
-      "topic": "Project boundaries and future work",
-      "origin": "Summary of TaskNest milestone scope"
+      "topic": "Engineering trade-offs and limitations",
+      "origin": "Implementation review and technical research"
     }
   ]
 }

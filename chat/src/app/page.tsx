@@ -3,9 +3,15 @@
 
 import { useRef, useState } from "react";
 
+type RetrievedEvidence = {
+  source: string;
+  text: string;
+};
+
 export default function Home() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [retrievedEvidence, setRetrievedEvidence] = useState<RetrievedEvidence[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -18,9 +24,11 @@ export default function Home() {
 
     setLoading(true);
     const previousAnswer = answer;
+    const previousEvidence = retrievedEvidence;
     let nextAnswer = "";
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
+    setRetrievedEvidence([]);
 
     try {
       const response = await fetch("/api/chat", {
@@ -70,11 +78,24 @@ export default function Home() {
 
             try {
               const parsed = JSON.parse(data);
-              const token = parsed.choices?.[0]?.delta?.content;
+              const delta = parsed.choices?.[0]?.delta;
+              const token = delta?.content;
 
               if (typeof token === "string") {
                 nextAnswer += token;
                 setAnswer(nextAnswer);
+              }
+              if (Array.isArray(delta?.retrievedEvidence)) {
+                const evidence = delta.retrievedEvidence.filter(
+                  (item: unknown): item is RetrievedEvidence =>
+                    typeof item === "object" &&
+                    item !== null &&
+                    "source" in item &&
+                    typeof item.source === "string" &&
+                    "text" in item &&
+                    typeof item.text === "string"
+                );
+                setRetrievedEvidence(evidence);
               }
             } catch {
               // Ignore incomplete or non-JSON stream events.
@@ -86,6 +107,7 @@ export default function Home() {
     } catch (err) {
       console.warn("Demo request failed:", err);
       setAnswer(previousAnswer);
+      setRetrievedEvidence(previousEvidence);
       setError(failureMessage);
     } finally {
       // Remove standalone AI-generated source citations.
@@ -114,13 +136,15 @@ export default function Home() {
         fontFamily: "system-ui, sans-serif",
       }}
     >
-      <h1>IS373 — Streaming AI Chat</h1>
+      <h1>Portfolio Technical Knowledge Explorer</h1>
+      <p>Explore the engineering decisions, architecture, deployment,
+        testing, and limitations behind my portfolio projects.</p>
 
       <form onSubmit={ask}>
         <textarea
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Ask a question..."
+          placeholder="Why was LanceDB selected for this project?"
           rows={4}
           maxLength={2000}
           style={{
@@ -165,6 +189,40 @@ export default function Home() {
           {answer ||
             (loading ? "Waiting for response..." : "No response yet.")}
         </p>
+        {retrievedEvidence.map((evidence, index) => (
+          <details
+            key={`${index}-${evidence.source}`}
+            style={{
+              marginTop: 10,
+              padding: "10px 12px",
+              border: "1px solid #d5dbe5",
+              borderRadius: 8,
+              background: "#f8faff",
+              color: "#1f2937",
+            }}
+          >
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+              Retrieved source evidence · {evidence.source}
+            </summary>
+            <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
+              Original retrieved passage; this is retrieval evidence, not a
+              verified claim-level citation.
+            </p>
+            <a
+              href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(evidence.source)}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                fontSize: 14,
+                color: "#1d4ed8",
+                textDecoration: "underline",
+              }}
+            >
+              Open Markdown document
+            </a>
+            <p style={{ marginBottom: 0 }}>{evidence.text}</p>
+          </details>
+        ))}
       </section>
     </main>
   );

@@ -1,5 +1,7 @@
 # IS373 — Individual RAG App and Technical Research
 
+> Historical research: This page documents the original TaskNest RAG experiment. Its corpus is preserved in the [TaskNest archive](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents).
+
 **Review 1 · Plan** | [GitHub repository](https://github.com/FangzeW1/is373-rag-prototype)
 
 **Research question:** How can a small collection of permitted TaskNest documents support source-grounded answers through retrieval-augmented generation?
@@ -14,7 +16,7 @@ The application runs locally; this public research site does not host a live cha
 
 ## Research review index
 
-- **Sources:** [Five permitted TaskNest Markdown documents](https://github.com/FangzeW1/is373-rag-prototype/tree/main/documents)
+- **Sources:** [Five permitted TaskNest Markdown documents](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents)
 - **Comparisons and reasons:** [Vector vs. graph vs. hybrid retrieval; LanceDB selection](https://github.com/FangzeW1/is373-rag-prototype/blob/main/research/RAG-PLAN-EVIDENCE.md#compare-retrieval-alternatives-before-choosing)
 - **Technical background and references:** [Research notes](/research)
 - **Source-to-answer evidence:** [Authorization trace and evidence boundaries](https://github.com/FangzeW1/is373-rag-prototype/blob/main/research/RAG-PLAN-EVIDENCE.md#trace-a-permitted-source-to-an-answer)
