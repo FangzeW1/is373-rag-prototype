@@ -6,7 +6,7 @@ RAG combines information retrieval with language model generation. Instead of re
 
 ## Document ingestion
 
-The Node.js ingestion script at chat/scripts/ingest.mjs reads Markdown files directly inside the documents directory. Each file is divided into chunks of up to 650 characters with 100 characters of overlap. Overlap helps preserve context across chunk boundaries.
+The Node.js ingestion script at chat/scripts/ingest.mjs reads Markdown files directly inside the documents directory. It aims for approximately 650-character chunks with approximately 100 characters of overlap. Chunk boundaries prefer paragraph breaks, then sentence breaks, and fall back to whitespace between words for long passages. The splitter keeps source text covered and does not divide words; an unusually long single word can produce a chunk longer than the target.
 
 ## Embedding model
 
@@ -34,7 +34,7 @@ The application sends the question and retrieved context to Groq's openai/gpt-os
 
 ## Source transparency
 
-The API appends the unique filenames of retrieved documents to the response. These filenames identify retrieval results, not independently verified claim-level citations. Visitors can inspect the original Markdown documents to determine whether an answer is supported.
+The browser groups retrieved passages by source filename into one expandable panel per document. Each panel shows the passage count, individually numbered passages in their original retrieval order, and one link to the full Markdown document. Basic Markdown formatting is rendered for readability; raw HTML is displayed as text, and links are restricted to safe web or local-reference URLs. The existing disclaimer clarifies that retrieved text is evidence, not a verified claim-level citation.
 
 ## Implementation references
 

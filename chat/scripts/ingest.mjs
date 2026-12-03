@@ -3,26 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as lancedb from "@lancedb/lancedb";
 import { pipeline } from "@huggingface/transformers";
+import { chunkText } from "./chunk-text.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const documentsDir = path.join(root, "documents");
 const databaseDir = path.join(root, "rag-data");
-
-function chunkText(text, size = 650, overlap = 100) {
-  const chunks = [];
-  let start = 0;
-
-  while (start < text.length) {
-    const end = Math.min(start + size, text.length);
-    chunks.push(text.slice(start, end));
-
-    if (end === text.length) break;
-    start = end - overlap;
-  }
-
-  return chunks;
-}
 
 console.log("Loading embedding model (first run may download files)...");
 const embedder = await pipeline(

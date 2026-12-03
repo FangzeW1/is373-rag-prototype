@@ -4,6 +4,9 @@
 
 The RAG prototype is being improved into a Portfolio Technical Knowledge Explorer using the existing retrieval and deployment architecture.
 
+- **Chunking:** Current ingestion aims for 650-character chunks with 100-character overlap, preferring paragraph and sentence boundaries and falling back to word boundaries.
+- **Evidence display:** Retrieved passages are grouped by source document in expandable panels with a passage count, numbered passages, safe basic Markdown formatting, and one full-document link per source.
+
 - [Active technical knowledge base](documents/)
 - [Source manifest](documents/manifest.json)
 - [Archived TaskNest knowledge base](archive/tasknest-documents/)

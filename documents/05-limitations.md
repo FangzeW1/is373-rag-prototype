@@ -14,7 +14,7 @@ Retrieved filenames show which documents contributed context to the generation r
 
 ## Chunking trade-offs
 
-Fixed-size character chunks are simple to implement but can split sentences, headings, or related technical explanations. Overlap reduces this problem without eliminating it. Heading-aware or paragraph-aware chunking is a possible future improvement.
+The earlier fixed-size character splitter could divide words and sentences. The current ingestion prefers paragraph and sentence boundaries, falls back to word boundaries, and retains overlap where practical. It does not currently use heading-aware structure; very long individual words may exceed the target chunk size rather than being split.
 
 ## Retrieval alternatives
 
