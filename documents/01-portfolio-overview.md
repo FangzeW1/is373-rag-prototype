@@ -12,6 +12,8 @@ The portfolio is a static website built with HTML, CSS, and JavaScript and hoste
 
 The knowledge explorer is a retrieval-augmented generation (RAG) application that answers technical questions using project-owned documentation. It is maintained in the separate FangzeW1/is373-rag-prototype repository and hosted on DigitalOcean. The portfolio embeds its interface.
 
+The explorer prefers paragraph and sentence boundaries when chunking documents, with word-boundary fallback for longer passages. Retrieved evidence is grouped into expandable panels by source document, with a passage count, numbered passages, basic Markdown formatting, and one link to the full document per source.
+
 ## Separation of services
 
 The portfolio and RAG application have separate deployment environments. GitHub Pages serves the portfolio's static content, while a Docker container runs the Next.js application on DigitalOcean. This separation allows the AI application to be updated independently of the portfolio website.

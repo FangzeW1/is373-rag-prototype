@@ -1,12 +1,147 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { createElement, useRef, useState, type ReactNode } from "react";
 
 type RetrievedEvidence = {
   source: string;
   text: string;
 };
+
+const headingTags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
+const inlineMarkdownPattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\([^)]+\))/g;
+
+function safeMarkdownHref(href: string) {
+  if ((href.startsWith("/") && !href.startsWith("//")) || href.startsWith("#")) {
+    return href;
+  }
+
+  try {
+    const url = new URL(href);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
+  return text.split(inlineMarkdownPattern).filter(Boolean).map((part, index) => {
+    const key = `${keyPrefix}-${index}`;
+
+    if (part.startsWith("**") || part.startsWith("__")) {
+      return <strong key={key}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") || part.startsWith("_")) {
+      return <em key={key}>{part.slice(1, -1)}</em>;
+    }
+    if (part.startsWith("`")) {
+      return <code key={key}>{part.slice(1, -1)}</code>;
+    }
+
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const href = safeMarkdownHref(link[2]);
+      return href
+        ? <a key={key} href={href} target="_blank" rel="noopener noreferrer">{link[1]}</a>
+        : link[1];
+    }
+
+    return part;
+  });
+}
+
+function isMarkdownBlockStart(line: string) {
+  return /^\s*(?:#{1,6}\s|```|>|[-*+]\s|\d+[.)]\s|(?:-{3,}|\*{3,}|_{3,})\s*$)/.test(line);
+}
+
+function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
+  const lines = text.split(/\r?\n/);
+  const blocks: ReactNode[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index++;
+      continue;
+    }
+
+    const key = `${keyPrefix}-block-${index}`;
+    const heading = line.match(/^\s*(#{1,6})\s+(.+)$/);
+    if (heading) {
+      const Tag = headingTags[heading[1].length - 1];
+      blocks.push(createElement(Tag, { key }, ...renderInlineMarkdown(heading[2], key)));
+      index++;
+      continue;
+    }
+
+    if (/^\s*```/.test(line)) {
+      const codeLines: string[] = [];
+      index++;
+      while (index < lines.length && !/^\s*```/.test(lines[index])) {
+        codeLines.push(lines[index]);
+        index++;
+      }
+      if (index < lines.length) index++;
+      blocks.push(<pre key={key}><code>{codeLines.join("\n")}</code></pre>);
+      continue;
+    }
+
+    if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      blocks.push(<hr key={key} />);
+      index++;
+      continue;
+    }
+
+    if (/^\s*>/.test(line)) {
+      const quoteLines: string[] = [];
+      while (index < lines.length && /^\s*>/.test(lines[index])) {
+        quoteLines.push(lines[index].replace(/^\s*>\s?/, ""));
+        index++;
+      }
+      blocks.push(
+        <blockquote key={key}>
+          {renderInlineMarkdown(quoteLines.join(" "), key)}
+        </blockquote>
+      );
+      continue;
+    }
+
+    const firstListItem = line.match(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/);
+    if (firstListItem) {
+      const ordered = /^\s*\d+[.)]\s+/.test(line);
+      const items: ReactNode[] = [];
+      while (index < lines.length) {
+        const item = lines[index].match(/^\s*(?:[-*+]\s+|\d+[.)]\s+)(.+)$/);
+        if (!item || /^\s*\d+[.)]\s+/.test(lines[index]) !== ordered) break;
+        items.push(
+          <li key={`${key}-item-${index}`}>
+            {renderInlineMarkdown(item[1], `${key}-item-${index}`)}
+          </li>
+        );
+        index++;
+      }
+      blocks.push(ordered ? <ol key={key}>{items}</ol> : <ul key={key}>{items}</ul>);
+      continue;
+    }
+
+    const paragraph = [line];
+    index++;
+    while (index < lines.length && lines[index].trim() && !isMarkdownBlockStart(lines[index])) {
+      paragraph.push(lines[index]);
+      index++;
+    }
+    blocks.push(
+      <p key={key} style={{ margin: "8px 0", whiteSpace: "normal" }}>
+        {renderInlineMarkdown(paragraph.join(" "), key)}
+      </p>
+    );
+  }
+
+  return blocks;
+}
 
 export default function Home() {
   const [question, setQuestion] = useState("");
@@ -16,6 +151,12 @@ export default function Home() {
   const [error, setError] = useState("");
 
   const inFlight = useRef(false);
+  const evidenceGroups = new Map<string, RetrievedEvidence[]>();
+  for (const evidence of retrievedEvidence) {
+    const passages = evidenceGroups.get(evidence.source) ?? [];
+    passages.push(evidence);
+    evidenceGroups.set(evidence.source, passages);
+  }
 
   async function ask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -188,9 +329,9 @@ export default function Home() {
           {answer ||
             (loading ? "Waiting for response..." : "No response yet.")}
         </p>
-        {retrievedEvidence.map((evidence, index) => (
+        {Array.from(evidenceGroups, ([source, passages]) => (
           <details
-            key={`${index}-${evidence.source}`}
+            key={source}
             style={{
               marginTop: 10,
               padding: "10px 12px",
@@ -201,16 +342,17 @@ export default function Home() {
             }}
           >
             <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-              Retrieved source evidence · {evidence.source}
+              Retrieved source evidence · {source} · {passages.length}{" "}
+              {passages.length === 1 ? "passage" : "passages"}
             </summary>
             <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
               Original retrieved passage; this is retrieval evidence, not a
               verified claim-level citation.
             </p>
             <a
-              href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(evidence.source)}`}
+              href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               style={{
                 fontSize: 14,
                 color: "#1d4ed8",
@@ -219,7 +361,23 @@ export default function Home() {
             >
               Open Markdown document
             </a>
-            <p style={{ marginBottom: 0 }}>{evidence.text}</p>
+            {passages.map((passage, index) => (
+              <article
+                key={`${source}-${index}`}
+                style={{
+                  marginTop: 12,
+                  paddingTop: 10,
+                  borderTop: "1px solid #d5dbe5",
+                  fontSize: 14,
+                  lineHeight: 1.6,
+                }}
+              >
+                <strong>Passage {index + 1}</strong>
+                <div style={{ whiteSpace: "normal" }}>
+                  {renderMarkdown(passage.text, `${source}-${index}`)}
+                </div>
+              </article>
+            ))}
           </details>
         ))}
       </section>
