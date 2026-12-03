@@ -1,5 +1,17 @@
 # IS373 — Individual RAG App + Technical Research
 
+## Current application — December 2026
+
+The RAG prototype is being improved into a Portfolio Technical Knowledge Explorer using the existing retrieval and deployment architecture.
+
+- [Active technical knowledge base](documents/)
+- [Source manifest](documents/manifest.json)
+- [Archived TaskNest knowledge base](archive/tasknest-documents/)
+- [Hosted demonstration](https://rag.fwang-is373.lol)
+
+The original Plan-stage research and evaluation below are retained as historical evidence. Their results describe the original TaskNest corpus, not the replacement portfolio corpus.
+
+
 **Review 1 · Plan · Individual deliverable 2 (IS373)**
 
 This is an **IS373** research and application project. It is separate from my IS218 portfolio/career work, although that portfolio links to this project as supporting evidence.
@@ -11,7 +23,7 @@ This is an **IS373** research and application project. It is separate from my IS
 | What to review | Evidence |
 | --- | --- |
 | **Comparisons and decisions** | [Vector vs. graph vs. hybrid, LanceDB selection, chunking tradeoffs](research/RAG-PLAN-EVIDENCE.md#compare-retrieval-alternatives-before-choosing) |
-| **Original permitted sources** | [Five TaskNest documents](documents/) |
+| **Original permitted sources** | [Five TaskNest documents](archive/tasknest-documents/) |
 | **Source-to-answer trace** | [Authorization / HTTP 403 example](research/RAG-PLAN-EVIDENCE.md#trace-a-permitted-source-to-an-answer) |
 | **Observed vs. planned checks** | [Evaluation questions and evidence status](research/RAG-PLAN-EVIDENCE.md#observable-stories-and-checks) |
 | **Technical research and references** | [Research notes](research/research.md) |

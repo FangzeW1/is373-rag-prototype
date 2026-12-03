@@ -1,5 +1,7 @@
 # RAG Prototype Evaluation
 
+> Historical research: This page documents the original TaskNest RAG experiment. Its corpus is preserved in the [TaskNest archive](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents).
+
 ## Implementation
 
 The prototype uses five original Markdown summaries of the TaskNest project.

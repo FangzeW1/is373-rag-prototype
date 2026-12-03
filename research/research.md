@@ -1,5 +1,7 @@
 # Technical Research: RAG, Vectors, and Graphs
 
+> Historical research: This page documents the original TaskNest RAG experiment. Its corpus is preserved in the [TaskNest archive](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents).
+
 **Research date:** November 12, 2026  
 **Status:** Local vector RAG implementation complete; initial manual checks recorded. Keyword/graph comparisons and systematic evaluation remain planned.
 
@@ -35,7 +37,7 @@ A vector database stores embeddings, which are numerical representations of text
 
 A graph database represents entities as nodes and relationships as edges.
 
-Example grounded in [the TaskNest authorization source](https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/03-authorization.md): `Member → denied access to → Administrator API`. This is a proposed graph representation, not an implemented graph database.
+Example grounded in [the TaskNest authorization source](https://github.com/FangzeW1/is373-rag-prototype/blob/main/archive/tasknest-documents/03-authorization.md): `Member → denied access to → Administrator API`. This is a proposed graph representation, not an implemented graph database.
 
 **Strength:** Explicit relationships can help answer multi-entity questions.
 

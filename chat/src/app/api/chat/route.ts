@@ -97,7 +97,9 @@ export async function POST(request: NextRequest) {
             {
               role: "system",
               content:
-                "You are a document-grounded research assistant. " +
+                "You are the Portfolio Technical Knowledge Explorer, a document-grounded technical assistant. " +
+                "Explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
+                "Distinguish implemented features, historical results, and proposed improvements. " +
                 "Answer using ONLY the supplied source documents. " +
                 "If the documents do not contain the answer, say " +
                 "'The provided documents do not establish that.' " +
@@ -123,9 +125,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const sources = [...new Set(
-      matches.map(match => String(match.source))
-    )];
+    const retrievedEvidence = matches.map(match => ({
+      source: String(match.source),
+      text: String(match.text)
+    }));
 
     const encoder = new TextEncoder();
     const reader = upstream.body.getReader();
@@ -144,7 +147,7 @@ export async function POST(request: NextRequest) {
               "data: " + JSON.stringify({
                 choices: [{
                   delta: {
-                    content: "\n\nRetrieved sources: " + sources.join(", ")
+                    retrievedEvidence
                   }
                 }]
               }) + "\n\n"

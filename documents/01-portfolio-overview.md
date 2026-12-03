@@ -1,0 +1,31 @@
+# Portfolio Technical Overview
+
+## Purpose
+
+This portfolio demonstrates practical software engineering, AI application development, deployment, and technical research through NJIT coursework and personal projects. Working implementations are distinguished from proposed ideas and research experiments.
+
+## Portfolio website
+
+The portfolio is a static website built with HTML, CSS, and JavaScript and hosted through GitHub Pages. Its source repository is FangzeW1/portfolio-research. The static website does not directly execute server-side AI models.
+
+## Portfolio Technical Knowledge Explorer
+
+The knowledge explorer is a retrieval-augmented generation (RAG) application that answers technical questions using project-owned documentation. It is maintained in the separate FangzeW1/is373-rag-prototype repository and hosted on DigitalOcean. The portfolio embeds its interface.
+
+## Separation of services
+
+The portfolio and RAG application have separate deployment environments. GitHub Pages serves the portfolio's static content, while a Docker container runs the Next.js application on DigitalOcean. This separation allows the AI application to be updated independently of the portfolio website.
+
+## Calculator deployment
+
+The calculator project demonstrates deployment of a pinned container image to existing server infrastructure using Docker and Traefik. Its documented checks include HTTPS connectivity, API responses, and neighboring service availability. It is a deployment exercise rather than a new infrastructure implementation.
+
+## Historical TaskNest experiment
+
+TaskNest was the subject of the original RAG experiment. Five short Markdown documents described its overview, authentication, authorization, testing, and limitations. These original documents are preserved in archive/tasknest-documents alongside their manifest.
+
+The portfolio knowledge explorer reuses the original RAG architecture with a new technical documentation corpus.
+
+## Career direction
+
+The portfolio investigates AI application engineering and forward-deployed engineering. Its technical projects explore skills relevant to these roles, including application integration, document retrieval, deployment, verification, and communicating engineering decisions.

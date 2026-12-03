@@ -1,11 +1,13 @@
 # RAG Plan: alternatives, source evidence, and evaluation
 
+> Historical research: This page documents the original TaskNest RAG experiment. Its corpus is preserved in the [TaskNest archive](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents).
+
 **Individual deliverable 2 — RAG app + technical research**  
 **Stage:** Plan / local experiment. This page separates code inspection, observed screenshots, assumptions, and future checks.
 
 ## Research question and permitted corpus
 
-Can a small set of project-owned TaskNest Markdown files support answers grounded in source text? The permitted corpus is the five Markdown files in [documents/](https://github.com/FangzeW1/is373-rag-prototype/tree/main/documents): overview, authentication, authorization, testing, and limitations. These are project documentation, not private user records or scraped third-party content. Their contents describe TaskNest's educational prototype and its observed tests; they do not establish a complete commercial task-management product.
+Can a small set of project-owned TaskNest Markdown files support answers grounded in source text? The permitted corpus is the five Markdown files in [documents/](https://github.com/FangzeW1/is373-rag-prototype/tree/main/archive/tasknest-documents): overview, authentication, authorization, testing, and limitations. These are project documentation, not private user records or scraped third-party content. Their contents describe TaskNest's educational prototype and its observed tests; they do not establish a complete commercial task-management product.
 
 ## Compare retrieval alternatives before choosing
 
@@ -29,7 +31,7 @@ The [API route](https://github.com/FangzeW1/is373-rag-prototype/blob/main/chat/s
 
 **Question:** “can standard members access administrator tools?”
 
-1. **Source fact:** [`03-authorization.md`](https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/03-authorization.md) explicitly says members cannot access administrator pages or protected administrator APIs and that a direct member request should return **HTTP 403**. It also says server enforcement is required.
+1. **Source fact:** [`03-authorization.md`](https://github.com/FangzeW1/is373-rag-prototype/blob/main/archive/tasknest-documents/03-authorization.md) explicitly says members cannot access administrator pages or protected administrator APIs and that a direct member request should return **HTTP 403**. It also says server enforcement is required.
 2. **Proposed representation / code-verified step:** the ingestion script reads this file, splits it into chunks, generates embedding vectors, and stores rows with `source: "03-authorization.md"`. Exact stored vectors and row IDs have **not** been captured as review evidence.
 3. **Code-verified retrieval path:** the API embeds the question and asks LanceDB for three nearest chunks. It sends those chunks to the language model as source-labeled context.
 4. **Observed local result:** the November 17 chatbot screenshot answers that members cannot access administrator pages/APIs and should receive HTTP 403; its displayed retrieved filenames include `03-authorization.md`, `05-limitations.md`, and `02-authentication.md`. The screenshot is linked from the [portfolio walkthrough](https://fangzew1.github.io/is218-portfolio-research/projects.html#rag-walkthrough).
@@ -40,7 +42,7 @@ The [API route](https://github.com/FangzeW1/is373-rag-prototype/blob/main/chat/s
 | Story / question | Expected behavior | Status and evidence |
 | --- | --- | --- |
 | Ask “what is this site for?” | Describe TaskNest as an educational prototype; avoid claiming a finished commercial app | **Observed locally**: screenshot in [walkthrough](https://fangzew1.github.io/is218-portfolio-research/projects.html#rag-walkthrough); source candidates include `01-overview.md` |
-| Ask whether standard members can access admin tools | Explain server-side denial / HTTP 403 | **Observed locally**: screenshot; source text in [authorization](https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/03-authorization.md) supports the claim |
+| Ask whether standard members can access admin tools | Explain server-side denial / HTTP 403 | **Observed locally**: screenshot; source text in [authorization](https://github.com/FangzeW1/is373-rag-prototype/blob/main/archive/tasknest-documents/03-authorization.md) supports the claim |
 | Ask “hi” | Do not invent a document-grounded factual answer | **Observed locally**: chatbot responded “The provided documents do not establish that.” This tests a greeting, not a comprehensive out-of-domain benchmark |
 | Ask a plausible but absent fact, such as “What date will TaskNest launch commercially?” | State that the documents do not establish the date | **Planned**: record answer and retrieved chunks |
 | Deliberately compare a question against retrieved text | Capture top-three chunk IDs, scores, passages, and whether answer claims are supported | **Planned**: implement a small evaluation dataset and trace |
