@@ -136,9 +136,8 @@ export default function Home() {
         fontFamily: "system-ui, sans-serif",
       }}
     >
-      <h1>Portfolio Technical Knowledge Explorer</h1>
-      <p>Explore the engineering decisions, architecture, deployment,
-        testing, and limitations behind my portfolio projects.</p>
+      <h1>RAG Chatbot</h1>
+      <p>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
 
       <form onSubmit={ask}>
         <textarea

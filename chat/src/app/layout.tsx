@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio Technical Knowledge Explorer",
+  title: "RAG Chatbot",
   description: "Explore the technical documentation and engineering decisions behind my portfolio projects.",
 };
 
