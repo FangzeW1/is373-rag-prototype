@@ -1,8 +1,8 @@
 # IS373 — Individual RAG App + Technical Research
 
-## Current application — December 2026
+## Current hosted application — December 2026
 
-The RAG prototype is being improved into a Portfolio Technical Knowledge Explorer using the existing retrieval and deployment architecture.
+The **Portfolio Technical Knowledge Explorer** is publicly hosted at [rag.fwang-is373.lol](https://rag.fwang-is373.lol). It uses the original RAG retrieval and deployment architecture, with current portfolio technical documents replacing the original TaskNest corpus.
 
 - **Chunking:** Current ingestion aims for 650-character chunks with 100-character overlap, preferring paragraph and sentence boundaries and falling back to word boundaries.
 - **Evidence display:** Retrieved passages are grouped by source document in expandable panels with a passage count, numbered passages, safe basic Markdown formatting, and one full-document link per source.
@@ -12,8 +12,10 @@ The RAG prototype is being improved into a Portfolio Technical Knowledge Explore
 - [Archived TaskNest knowledge base](archive/tasknest-documents/)
 - [Hosted demonstration](https://rag.fwang-is373.lol)
 
-The original Plan-stage research and evaluation below are retained as historical evidence. Their results describe the original TaskNest corpus, not the replacement portfolio corpus.
+The original Plan-stage research and evaluation below are retained as **historical evidence**. Their results and limitations describe the original TaskNest corpus, not the current hosted portfolio corpus.
 
+
+## Historical (Plan stage) — TaskNest prototype
 
 **Review 1 · Plan · Individual deliverable 2 (IS373)**
 
@@ -34,7 +36,7 @@ This is an **IS373** research and application project. It is separate from my IS
 | **Published research website** | [VitePress research site](https://fangzew1.github.io/is373-rag-prototype/) |
 | **Local demonstration** | [Screenshot walkthrough on separate portfolio site](https://fangzew1.github.io/is218-portfolio-research/projects.html#rag-walkthrough) |
 
-## Implemented local prototype
+## Implemented local prototype (historical Plan stage)
 
 - **Source material:** Five project-owned Markdown files describing TaskNest overview, authentication, authorization, testing, and limitations.
 - **Import:** Node.js script reads Markdown and divides text into 650-character chunks with 100-character overlap.
@@ -68,6 +70,6 @@ Create `chat/.env.local` containing `GROQ_API_KEY=your_key_here` before starting
 
 ## Limitations and contribution
 
-This is a small local learning prototype, not a deployed production service. Vector similarity can retrieve irrelevant passages; generated answers and source references require independent evaluation. The source documents are educational project notes, not third-party personal data. AI assistance was used for coding and documentation; implementation choices, source review, local testing, and interpretation of results remain the project owner's responsibility.
+The historical Plan-stage implementation was a small local learning prototype. The current portfolio-focused version is publicly hosted as an educational demo, not a production service. Vector similarity can retrieve irrelevant passages; generated answers and source references require independent evaluation. The source documents are educational project notes, not third-party personal data. AI assistance was used for coding and documentation; implementation choices, source review, local testing, and interpretation of results remain the project owner's responsibility.
 
 [Full research evidence, alternatives, and evaluation plan](research/RAG-PLAN-EVIDENCE.md)
