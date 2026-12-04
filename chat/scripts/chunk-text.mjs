@@ -67,3 +67,23 @@ export function chunkText(text, size = 650, overlap = 100) {
 
   return chunks;
 }
+
+// Keep Markdown sections separate; retain the original word-aligned fallback.
+export function chunkMarkdown(text) {
+  const sections = [];
+  let current = "";
+  let fenced = false;
+  for (const line of text.split(/(?<=\n)/)) {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    if (!fenced && /^#{1,6}\s+/.test(line) && current.trim()) {
+      // Keep consecutive headings together with their following content.
+      if (current.split(/\r?\n/).some(l => l.trim() && !/^#{1,6}\s+/.test(l))) {
+        sections.push(current);
+        current = "";
+      }
+    }
+    current += line;
+  }
+  if (current.trim()) sections.push(current);
+  return sections.flatMap(section => chunkText(section, 1100, 0).filter(chunk => chunk.trim()));
+}
