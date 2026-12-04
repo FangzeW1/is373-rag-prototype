@@ -225,13 +225,13 @@ export default function Home() {
     <main
       style={{
         maxWidth: 760,
-        margin: "60px auto",
+        margin: "24px auto",
         padding: 24,
         fontFamily: "system-ui, sans-serif",
       }}
     >
       <h1>RAG Chatbot</h1>
-      <p>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
+      <p style={{ margin: "8px 0 24px", lineHeight: 1.55 }}>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
 
       <form onSubmit={ask}>
         <label htmlFor="question-input" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>
@@ -250,6 +250,8 @@ export default function Home() {
           maxLength={2000}
           style={{
             width: "100%",
+            font: "inherit",
+            lineHeight: 1.5,
             padding: 12,
             border: "1px solid #888",
             borderRadius: 8,
@@ -284,12 +286,11 @@ export default function Home() {
       )}
       {loading && <p role="status">Retrieving documents and generating a response…</p>}
 
-      <section style={{ marginTop: 32, whiteSpace: "pre-wrap" }}>
+      <section aria-busy={loading} style={{ marginTop: 32, lineHeight: 1.6 }}>
         <h2>{error && answer ? "Previous response" : "Response"}</h2>
-        <p>
-          {answer ||
-            (loading ? "Waiting for response..." : "No response yet.")}
-        </p>
+        <div className="answer-markdown" style={{ margin: "12px 0 24px" }}>
+          {loading ? <p>Waiting for response...</p> : answer ? renderMarkdown(answer, "answer") : <p>No response yet.</p>}
+        </div>
         {Array.from(evidenceGroups, ([source, passages]) => (
           <details
             key={source}
@@ -303,7 +304,7 @@ export default function Home() {
             }}
           >
             <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-              Retrieved source evidence · {source} · {passages.length}{" "}
+              Source evidence · {source} · {passages.length}{" "}
               {passages.length === 1 ? "passage" : "passages"}
             </summary>
             <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
@@ -329,7 +330,7 @@ export default function Home() {
                   marginTop: 12,
                   paddingTop: 10,
                   borderTop: "1px solid #d5dbe5",
-                  fontSize: 14,
+                  fontSize: 13,
                   lineHeight: 1.6,
                 }}
               >
