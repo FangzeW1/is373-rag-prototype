@@ -68,10 +68,12 @@ export async function POST(request: NextRequest) {
     const db = await lancedb.connect(databaseDir);
     const table = await db.openTable("documents");
 
-    const matches = await table
+    const candidates = await table
       .vectorSearch(Array.from(embedding.data, Number))
-      .limit(3)
+      .limit(8)
       .toArray();
+
+    const matches = candidates.filter((candidate, index) => !candidates.slice(0, index).some(previous => String(previous.text).trim() === String(candidate.text).trim())).slice(0, 5);
 
     const context = matches
       .map(
@@ -92,13 +94,14 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           model: "openai/gpt-oss-20b",
           stream: true,
-          max_tokens: 500,
+          max_tokens: 800,
           messages: [
             {
               role: "system",
               content:
                 "You are the Portfolio Technical Knowledge Explorer, a document-grounded technical assistant. " +
                 "Explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
+                "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use short Markdown bullets when useful. " +
                 "Distinguish implemented features, historical results, and proposed improvements. " +
                 "Answer using ONLY the supplied source documents. " +
                 "If the documents do not contain the answer, say " +
