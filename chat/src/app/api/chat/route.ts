@@ -143,7 +143,8 @@ export async function POST(request: NextRequest) {
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
-            providerBuffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+            providerBuffer += decoder.decode(value, { stream: true });
+            providerBuffer = providerBuffer.replace(/\r\n/g, "\n");
             const events = providerBuffer.split("\n\n");
             providerBuffer = events.pop() ?? "";
             for (const event of events) {
