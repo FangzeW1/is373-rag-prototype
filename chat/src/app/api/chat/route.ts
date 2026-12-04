@@ -136,11 +136,29 @@ export async function POST(request: NextRequest) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
+          // Forward provider SSE events and verify its normal finish marker.
+          const decoder = new TextDecoder();
+          let providerBuffer = "";
+          let modelFinished = false;
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
+            providerBuffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+            const events = providerBuffer.split("\n\n");
+            providerBuffer = events.pop() ?? "";
+            for (const event of events) {
+              const data = event.split("\n").filter(line => line.startsWith("data:"))
+                .map(line => line.slice(5).trimStart()).join("\n");
+              if (!data || data === "[DONE]") continue;
+              const parsed = JSON.parse(data);
+              if (parsed.error) throw new Error("Provider stream error");
+              const finishReason = parsed.choices?.[0]?.finish_reason;
+              if (finishReason && finishReason !== "stop") throw new Error("Model terminated abnormally");
+              if (finishReason === "stop") modelFinished = true;
+            }
             controller.enqueue(value);
           }
+          if (!modelFinished || providerBuffer.trim()) throw new Error("Provider stream incomplete");
 
           controller.enqueue(
             encoder.encode(
@@ -153,9 +171,16 @@ export async function POST(request: NextRequest) {
               }) + "\n\n"
             )
           );
+          controller.enqueue(encoder.encode('data: {"type":"complete"}\n\n'));
           controller.close();
         } catch (error) {
-          controller.error(error);
+          console.error("Model stream interrupted:", error);
+          try {
+            controller.enqueue(encoder.encode('data: {"type":"stream-error"}\n\n'));
+            controller.close();
+          } catch {
+            controller.error(error);
+          }
         } finally {
           busy = false;
           reader.releaseLock();
