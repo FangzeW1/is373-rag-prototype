@@ -199,9 +199,7 @@ export default function Home() {
 
       const reader = response.body.getReader();
       try {
-        const result = await consumeChatStream(reader, (partialAnswer: string) => {
-          setAnswer(partialAnswer);
-        });
+        const result = await consumeChatStream(reader);
         setAnswer(
           result.answer
             .replace(/^\s*\*?Source:\s*[^\n]+\*?\s*$/gim, "")
