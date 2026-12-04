@@ -2,6 +2,7 @@
 "use client";
 
 import { createElement, useRef, useState, type ReactNode } from "react";
+import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
 type RetrievedEvidence = {
   source: string;
@@ -166,7 +167,6 @@ export default function Home() {
     setLoading(true);
     const previousAnswer = answer;
     const previousEvidence = retrievedEvidence;
-    let nextAnswer = "";
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
     setRetrievedEvidence([]);
@@ -198,53 +198,15 @@ export default function Home() {
       }
 
       const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-
-        const events = buffer.split("\n\n");
-        buffer = events.pop() || "";
-
-        for (const event of events) {
-          for (const line of event.split("\n")) {
-            if (!line.startsWith("data: ")) continue;
-
-            const data = line.slice(6);
-            if (data === "[DONE]") continue;
-
-            try {
-              const parsed = JSON.parse(data);
-              const delta = parsed.choices?.[0]?.delta;
-              const token = delta?.content;
-
-              if (typeof token === "string") {
-                nextAnswer += token;
-                setAnswer(nextAnswer);
-              }
-              if (Array.isArray(delta?.retrievedEvidence)) {
-                const evidence = delta.retrievedEvidence.filter(
-                  (item: unknown): item is RetrievedEvidence =>
-                    typeof item === "object" &&
-                    item !== null &&
-                    "source" in item &&
-                    typeof item.source === "string" &&
-                    "text" in item &&
-                    typeof item.text === "string"
-                );
-                setRetrievedEvidence(evidence);
-              }
-            } catch {
-              // Ignore incomplete or non-JSON stream events.
-            }
-          }
-        }
+      try {
+        const result = await consumeChatStream(reader, (partialAnswer: string) => {
+          setAnswer(partialAnswer);
+        });
+        setAnswer(result.answer);
+        setRetrievedEvidence(result.evidence);
+      } finally {
+        reader.releaseLock();
       }
-      if (!nextAnswer.trim()) throw new Error("Empty response");
     } catch (err) {
       console.warn("Demo request failed:", err);
       setAnswer(previousAnswer);
@@ -281,7 +243,15 @@ export default function Home() {
       <p>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
 
       <form onSubmit={ask}>
+        <label htmlFor="question-input" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>
+          Ask a question about my projects
+        </label>
+        <p id="question-guidance" style={{ margin: "0 0 8px", fontSize: 14 }}>
+          Ask about documented engineering decisions, architecture, or testing (up to 2,000 characters).
+        </p>
         <textarea
+          id="question-input"
+          aria-describedby="question-guidance"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Why was LanceDB selected for this project?"
