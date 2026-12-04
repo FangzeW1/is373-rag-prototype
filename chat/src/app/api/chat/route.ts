@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
               content:
                 "You are the Portfolio Technical Knowledge Explorer, a document-grounded technical assistant. " +
                 "Explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
-                "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use short Markdown bullets when useful. " +
+                "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use concise paragraphs or short Markdown bullets only; never use tables. Avoid repeating facts or adding a redundant summary. Aim for 100–200 words for broad questions and fewer for simple questions. Do not imply separate services unless the evidence establishes them. " +
                 "Distinguish implemented features, historical results, and proposed improvements. " +
                 "Answer using ONLY the supplied source documents. " +
                 "If the documents do not contain the answer, say " +
