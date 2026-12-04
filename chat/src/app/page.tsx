@@ -202,7 +202,12 @@ export default function Home() {
         const result = await consumeChatStream(reader, (partialAnswer: string) => {
           setAnswer(partialAnswer);
         });
-        setAnswer(result.answer);
+        setAnswer(
+          result.answer
+            .replace(/^\s*\*?Source:\s*[^\n]+\*?\s*$/gim, "")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim()
+        );
         setRetrievedEvidence(result.evidence);
       } finally {
         reader.releaseLock();
@@ -213,18 +218,6 @@ export default function Home() {
       setRetrievedEvidence(previousEvidence);
       setError(failureMessage);
     } finally {
-      // Remove standalone AI-generated source citations.
-      // Keep the program-generated "Retrieved sources" line.
-      setAnswer((previous) =>
-        previous
-          .replace(
-            /^\s*\*?Source:\s*[^\n]+\*?\s*$/gim,
-            ""
-          )
-          .replace(/\n{3,}/g, "\n\n")
-          .trim()
-      );
-
       inFlight.current = false;
       setLoading(false);
     }
