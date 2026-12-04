@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as lancedb from "@lancedb/lancedb";
 import { pipeline } from "@huggingface/transformers";
-import { chunkText } from "./chunk-text.mjs";
+import { chunkMarkdown } from "./chunk-text.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -28,7 +28,7 @@ for (const filename of files) {
     "utf8"
   );
 
-  const chunks = chunkText(text);
+  const chunks = chunkMarkdown(text);
 
   for (let i = 0; i < chunks.length; i++) {
     const result = await embedder(chunks[i], {

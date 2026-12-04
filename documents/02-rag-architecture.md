@@ -1,12 +1,16 @@
 # RAG Architecture and Engineering Decisions
 
+## Chatbot technology stack and purpose
+
+Next.js, React and TypeScript provide the browser interface and server API; Node.js runs Markdown ingestion and the application. Hugging Face Transformers runs Xenova/all-MiniLM-L6-v2 to create normalized 384-dimensional embeddings. Embedded LanceDB stores and searches vectors locally, without a separate database service. Groq's openai/gpt-oss-20b generates answers from retrieved passages. Docker packages the app and its vector database; Docker Compose recreates the application container on DigitalOcean. Traefik routes HTTPS using Let's Encrypt, and GitHub Actions tests, builds and publishes the image to GitHub Container Registry.
+
 ## Retrieval-augmented generation
 
 RAG combines information retrieval with language model generation. Instead of relying entirely on the model's training knowledge, the application retrieves relevant passages from a controlled collection of technical documents and supplies them as context.
 
 ## Document ingestion
 
-The Node.js ingestion script at chat/scripts/ingest.mjs reads Markdown files directly inside the documents directory. It aims for approximately 650-character chunks with approximately 100 characters of overlap. Chunk boundaries prefer paragraph breaks, then sentence breaks, and fall back to whitespace between words for long passages. The splitter keeps source text covered and does not divide words; an unusually long single word can produce a chunk longer than the target.
+The Node.js ingestion script at chat/scripts/ingest.mjs reads Markdown files directly inside the documents directory. It separates Markdown sections and targets approximately 1100-character chunks without overlap. Chunk boundaries prefer paragraph breaks, then sentence breaks, and fall back to whitespace between words for long passages. The splitter keeps source text covered and does not divide words; an unusually long single word can produce a chunk longer than the target.
 
 ## Embedding model
 
@@ -26,11 +30,11 @@ Each LanceDB row contains a chunk identifier, source filename, original chunk te
 
 ## Question processing
 
-The Next.js API route embeds the user's question and searches LanceDB for the three nearest chunks. Retrieved passages are formatted with their source filenames and included in the generation request.
+The Next.js API route embeds the user's question and searches LanceDB for up to eight nearest candidates and selects up to five distinct passages. Retrieved passages are formatted with their source filenames and included in the generation request.
 
 ## Answer generation
 
-The application sends the question and retrieved context to Groq's openai/gpt-oss-20b model. The system prompt instructs the model to answer only from supplied evidence and acknowledge insufficient information. Responses are streamed to the browser rather than waiting for the complete answer.
+The application sends the question and retrieved context to Groq's openai/gpt-oss-20b model. The system prompt instructs the model to answer only from supplied evidence and acknowledge insufficient information. Responses are transported as a stream, but the browser displays the answer only after verified completion; interrupted responses are rejected.
 
 ## Source transparency
 

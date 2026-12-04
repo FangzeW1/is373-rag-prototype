@@ -34,7 +34,7 @@ The application permits one active generation request at a time and up to 30 acc
 
 ## Generation safeguards
 
-The Groq request uses a 60-second timeout and a maximum generation budget of 500 tokens. These restrictions help control resource consumption and external API usage. They do not guarantee a particular response time or availability level.
+The Groq request uses a 60-second timeout and a maximum generation budget of 800 tokens. These restrictions help control resource consumption and external API usage. They do not guarantee a particular response time or availability level.
 
 ## Reverse proxy rate limiting
 

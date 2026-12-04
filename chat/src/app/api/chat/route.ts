@@ -68,10 +68,12 @@ export async function POST(request: NextRequest) {
     const db = await lancedb.connect(databaseDir);
     const table = await db.openTable("documents");
 
-    const matches = await table
+    const candidates = await table
       .vectorSearch(Array.from(embedding.data, Number))
-      .limit(3)
+      .limit(8)
       .toArray();
+
+    const matches = candidates.filter((candidate, index) => !candidates.slice(0, index).some(previous => String(previous.text).trim() === String(candidate.text).trim())).slice(0, 5);
 
     const context = matches
       .map(
@@ -92,13 +94,14 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           model: "openai/gpt-oss-20b",
           stream: true,
-          max_tokens: 500,
+          max_tokens: 800,
           messages: [
             {
               role: "system",
               content:
                 "You are the Portfolio Technical Knowledge Explorer, a document-grounded technical assistant. " +
                 "Explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
+                "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use concise paragraphs or short Markdown bullets only; never use tables. Avoid repeating facts or adding a redundant summary. Aim for 100–200 words for broad questions and fewer for simple questions. Do not imply separate services unless the evidence establishes them. " +
                 "Distinguish implemented features, historical results, and proposed improvements. " +
                 "Answer using ONLY the supplied source documents. " +
                 "If the documents do not contain the answer, say " +
@@ -136,11 +139,36 @@ export async function POST(request: NextRequest) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
+          // Forward provider SSE events and verify its normal finish marker.
+          const decoder = new TextDecoder();
+          let providerBuffer = "";
+          let modelFinished = false;
+          let providerDone = false;
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
+            providerBuffer += decoder.decode(value, { stream: true });
+            providerBuffer = providerBuffer.replace(/\r\n/g, "\n");
+            const events = providerBuffer.split("\n\n");
+            providerBuffer = events.pop() ?? "";
+            for (const event of events) {
+              const data = event.split("\n").filter(line => line.startsWith("data:"))
+                .map(line => line.slice(5).trimStart()).join("\n");
+              if (!data) continue;
+              if (data === "[DONE]") {
+                providerDone = true;
+                continue;
+              }
+              const parsed = JSON.parse(data);
+              if (parsed.error) throw new Error("Provider stream error");
+              const finishReason = parsed.choices?.[0]?.finish_reason;
+              if (finishReason && finishReason !== "stop") throw new Error("Model terminated abnormally");
+              if (finishReason === "stop") modelFinished = true;
+            }
             controller.enqueue(value);
           }
+          providerBuffer += decoder.decode();
+          if (!modelFinished || !providerDone || providerBuffer.trim()) throw new Error("Provider stream incomplete");
 
           controller.enqueue(
             encoder.encode(
@@ -153,9 +181,16 @@ export async function POST(request: NextRequest) {
               }) + "\n\n"
             )
           );
+          controller.enqueue(encoder.encode('data: {"type":"complete"}\n\n'));
           controller.close();
         } catch (error) {
-          controller.error(error);
+          console.error("Model stream interrupted:", error);
+          try {
+            controller.enqueue(encoder.encode('data: {"type":"stream-error"}\n\n'));
+            controller.close();
+          } catch {
+            controller.error(error);
+          }
         } finally {
           busy = false;
           reader.releaseLock();

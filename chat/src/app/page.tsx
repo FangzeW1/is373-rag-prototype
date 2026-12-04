@@ -2,6 +2,7 @@
 "use client";
 
 import { createElement, useRef, useState, type ReactNode } from "react";
+import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
 type RetrievedEvidence = {
   source: string;
@@ -166,7 +167,6 @@ export default function Home() {
     setLoading(true);
     const previousAnswer = answer;
     const previousEvidence = retrievedEvidence;
-    let nextAnswer = "";
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
     setRetrievedEvidence([]);
@@ -198,71 +198,24 @@ export default function Home() {
       }
 
       const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-
-        const events = buffer.split("\n\n");
-        buffer = events.pop() || "";
-
-        for (const event of events) {
-          for (const line of event.split("\n")) {
-            if (!line.startsWith("data: ")) continue;
-
-            const data = line.slice(6);
-            if (data === "[DONE]") continue;
-
-            try {
-              const parsed = JSON.parse(data);
-              const delta = parsed.choices?.[0]?.delta;
-              const token = delta?.content;
-
-              if (typeof token === "string") {
-                nextAnswer += token;
-                setAnswer(nextAnswer);
-              }
-              if (Array.isArray(delta?.retrievedEvidence)) {
-                const evidence = delta.retrievedEvidence.filter(
-                  (item: unknown): item is RetrievedEvidence =>
-                    typeof item === "object" &&
-                    item !== null &&
-                    "source" in item &&
-                    typeof item.source === "string" &&
-                    "text" in item &&
-                    typeof item.text === "string"
-                );
-                setRetrievedEvidence(evidence);
-              }
-            } catch {
-              // Ignore incomplete or non-JSON stream events.
-            }
-          }
-        }
+      try {
+        const result = await consumeChatStream(reader);
+        setAnswer(
+          result.answer
+            .replace(/^\s*\*?Source:\s*[^\n]+\*?\s*$/gim, "")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim()
+        );
+        setRetrievedEvidence(result.evidence);
+      } finally {
+        reader.releaseLock();
       }
-      if (!nextAnswer.trim()) throw new Error("Empty response");
     } catch (err) {
       console.warn("Demo request failed:", err);
       setAnswer(previousAnswer);
       setRetrievedEvidence(previousEvidence);
       setError(failureMessage);
     } finally {
-      // Remove standalone AI-generated source citations.
-      // Keep the program-generated "Retrieved sources" line.
-      setAnswer((previous) =>
-        previous
-          .replace(
-            /^\s*\*?Source:\s*[^\n]+\*?\s*$/gim,
-            ""
-          )
-          .replace(/\n{3,}/g, "\n\n")
-          .trim()
-      );
-
       inFlight.current = false;
       setLoading(false);
     }
@@ -272,16 +225,24 @@ export default function Home() {
     <main
       style={{
         maxWidth: 760,
-        margin: "60px auto",
+        margin: "24px auto",
         padding: 24,
         fontFamily: "system-ui, sans-serif",
       }}
     >
       <h1>RAG Chatbot</h1>
-      <p>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
+      <p style={{ margin: "8px 0 24px", lineHeight: 1.55 }}>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
 
       <form onSubmit={ask}>
+        <label htmlFor="question-input" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>
+          Ask a question about my projects
+        </label>
+        <p id="question-guidance" style={{ margin: "0 0 8px", fontSize: 14 }}>
+          Ask about documented engineering decisions, architecture, or testing (up to 2,000 characters).
+        </p>
         <textarea
+          id="question-input"
+          aria-describedby="question-guidance"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Why was LanceDB selected for this project?"
@@ -289,6 +250,8 @@ export default function Home() {
           maxLength={2000}
           style={{
             width: "100%",
+            font: "inherit",
+            lineHeight: 1.5,
             padding: 12,
             border: "1px solid #888",
             borderRadius: 8,
@@ -323,12 +286,11 @@ export default function Home() {
       )}
       {loading && <p role="status">Retrieving documents and generating a response…</p>}
 
-      <section style={{ marginTop: 32, whiteSpace: "pre-wrap" }}>
+      <section aria-busy={loading} style={{ marginTop: 32, lineHeight: 1.6 }}>
         <h2>{error && answer ? "Previous response" : "Response"}</h2>
-        <p>
-          {answer ||
-            (loading ? "Waiting for response..." : "No response yet.")}
-        </p>
+        <div className="answer-markdown" style={{ margin: "12px 0 24px" }}>
+          {loading ? <p>Waiting for response...</p> : answer ? renderMarkdown(answer, "answer") : <p>No response yet.</p>}
+        </div>
         {Array.from(evidenceGroups, ([source, passages]) => (
           <details
             key={source}
@@ -342,7 +304,7 @@ export default function Home() {
             }}
           >
             <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-              Retrieved source evidence · {source} · {passages.length}{" "}
+              Source evidence · {source} · {passages.length}{" "}
               {passages.length === 1 ? "passage" : "passages"}
             </summary>
             <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
@@ -368,7 +330,7 @@ export default function Home() {
                   marginTop: 12,
                   paddingTop: 10,
                   borderTop: "1px solid #d5dbe5",
-                  fontSize: 14,
+                  fontSize: 13,
                   lineHeight: 1.6,
                 }}
               >
