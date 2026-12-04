@@ -159,6 +159,7 @@ export async function POST(request: NextRequest) {
             }
             controller.enqueue(value);
           }
+          providerBuffer += decoder.decode();
           if (!modelFinished || providerBuffer.trim()) throw new Error("Provider stream incomplete");
 
           controller.enqueue(
