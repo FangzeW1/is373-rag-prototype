@@ -140,6 +140,7 @@ export async function POST(request: NextRequest) {
           const decoder = new TextDecoder();
           let providerBuffer = "";
           let modelFinished = false;
+          let providerDone = false;
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
@@ -150,7 +151,11 @@ export async function POST(request: NextRequest) {
             for (const event of events) {
               const data = event.split("\n").filter(line => line.startsWith("data:"))
                 .map(line => line.slice(5).trimStart()).join("\n");
-              if (!data || data === "[DONE]") continue;
+              if (!data) continue;
+              if (data === "[DONE]") {
+                providerDone = true;
+                continue;
+              }
               const parsed = JSON.parse(data);
               if (parsed.error) throw new Error("Provider stream error");
               const finishReason = parsed.choices?.[0]?.finish_reason;
@@ -160,7 +165,7 @@ export async function POST(request: NextRequest) {
             controller.enqueue(value);
           }
           providerBuffer += decoder.decode();
-          if (!modelFinished || providerBuffer.trim()) throw new Error("Provider stream incomplete");
+          if (!modelFinished || !providerDone || providerBuffer.trim()) throw new Error("Provider stream incomplete");
 
           controller.enqueue(
             encoder.encode(
