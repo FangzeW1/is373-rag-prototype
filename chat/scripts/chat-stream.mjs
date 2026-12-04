@@ -40,7 +40,8 @@ export async function consumeChatStream(reader, onUpdate = () => {}) {
   while (true) {
     const {done,value} = await reader.read();
     if (done) break;
-    buffer += decoder.decode(value,{stream:true}).replace(/\r\n/g,"\n");
+    buffer += decoder.decode(value,{stream:true});
+    buffer = buffer.replace(/\r\n/g,"\n");
     const events=buffer.split("\n\n");
     buffer=events.pop() ?? "";
     for(const event of events){
@@ -58,6 +59,7 @@ export async function consumeChatStream(reader, onUpdate = () => {}) {
       }
     }
   }
+  buffer += decoder.decode();
   if(buffer.trim()) throw new Error("Truncated event");
   if(!completed || !modelFinished || !evidenceReceived || !answer.trim()) {
     throw new Error("Incomplete stream");
