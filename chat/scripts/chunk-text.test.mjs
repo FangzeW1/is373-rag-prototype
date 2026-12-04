@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { chunkText } from "./chunk-text.mjs";
+import { chunkText, chunkMarkdown } from "./chunk-text.mjs";
 
 function assertCompleteWordAlignedCoverage(text, chunks) {
   let previousStart = -1;
@@ -81,4 +81,14 @@ test("covers every active Markdown source without splitting words", async () => 
     const text = await readFile(path.join(documentsDir, filename), "utf8");
     assertCompleteWordAlignedCoverage(text, chunkText(text));
   }
+});
+
+
+test("Markdown sections stay separate without dangling next headings", () => {
+  const source = "# Project\n\n## Calculator\n\nDocker deployment.\n\n## Career\n\nCareer plans.\n";
+  const chunks = chunkMarkdown(source);
+  assert.equal(chunks.length, 2);
+  assert.match(chunks[0], /Docker deployment/);
+  assert.doesNotMatch(chunks[0], /Career/);
+  assert.equal(chunks.join(""), source);
 });
