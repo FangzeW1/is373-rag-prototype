@@ -1,10 +1,12 @@
 # IS373 — Individual RAG App + Technical Research
 
+**[Read the portfolio case study](CASE-STUDY.md)**
+
 ## Current hosted application — December 2026
 
 The **Portfolio Technical Knowledge Explorer** is publicly hosted at [rag.fwang-is373.lol](https://rag.fwang-is373.lol). It uses the original RAG retrieval and deployment architecture, with current portfolio technical documents replacing the original TaskNest corpus.
 
-- **Chunking:** Current ingestion aims for 650-character chunks with 100-character overlap, preferring paragraph and sentence boundaries and falling back to word boundaries.
+- **Chunking:** Current ingestion splits Markdown by section, targeting about 1,100 characters per passage without overlap.
 - **Evidence display:** Retrieved passages are grouped by source document in expandable panels with a passage count, numbered passages, safe basic Markdown formatting, and one full-document link per source.
 
 - [Active technical knowledge base](documents/)
