@@ -43,3 +43,6 @@ Research decisions: research/research.md
 Original experiment evidence: research/RAG-PLAN-EVIDENCE.md
 Historical source documents: archive/tasknest-documents/
 Implementation history: Git commits and pull requests
+
+## December 9 streaming overhaul verification
+Local verification of commit a90a3ff recorded a successful TypeScript check and production build. The preceding revision passed 16 automated tests and ESLint; ingestion generated 61 chunks from seven Markdown documents. Streaming tests cover incremental token callbacks, normal completion, missing evidence, early EOF, provider errors, truncation and extra content after completion. These results precede subsequent corpus and conversation-history changes. They do not establish live model answer quality or deployment success.
