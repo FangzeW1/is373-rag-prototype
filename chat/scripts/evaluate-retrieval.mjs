@@ -22,13 +22,15 @@ const db = await lancedb.connect(path.join(root, "rag-data"));
 const table = await db.openTable("documents");
 const embed = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
 let hits = 0;
+let misses = [];
 for (const [question, source, expected] of cases) {
   const vector = await embed(question, {pooling:"mean", normalize:true});
   const candidates = await table.vectorSearch(Array.from(vector.data, Number)).limit(8).toArray();
   const matches = candidates.filter((candidate, index) => !candidates.slice(0,index).some(previous => String(previous.source) === String(candidate.source) && String(previous.text).trim() === String(candidate.text).trim())).slice(0,5);
   const rank = matches.findIndex(item => item.source === source && expected.test(item.text));
-  if (rank >= 0) hits++;
+  if (rank >= 0) hits++; else misses.push({question, expectedSource:source});
   console.log(JSON.stringify({question, expectedSource:source, rank:rank < 0 ? null : rank+1, retrieved:matches.map(item=>({source:item.source,distance:item._distance,text:item.text}))}));
 }
 console.log("Expected evidence in top five: " + hits + "/" + cases.length);
 console.log("Diagnostic only: inspect misses and answer quality before choosing any relevance threshold.");
+if (misses.length) console.log("Missing expected evidence: " + JSON.stringify(misses));
