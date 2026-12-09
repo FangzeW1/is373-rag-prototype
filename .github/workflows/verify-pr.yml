@@ -1,0 +1,51 @@
+name: Verify RAG changes
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: rag-verify-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: chat/package-lock.json
+      - name: Install
+        working-directory: chat
+        run: npm ci
+      - name: Unit and streaming tests
+        working-directory: chat
+        run: npm test
+      - name: ESLint
+        working-directory: chat
+        run: npm run lint
+      - name: TypeScript
+        working-directory: chat
+        run: npx tsc --noEmit
+      - name: Production build
+        working-directory: chat
+        run: npm run build
+      - name: Runtime dependency audit (diagnostic)
+        working-directory: chat
+        run: npm audit --omit=dev --json > audit-runtime.json
+        continue-on-error: true
+      - name: Upload dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-dependency-audit
+          path: chat/audit-runtime.json
+      - name: Ingest current corpus
+        working-directory: chat
+        run: node scripts/ingest.mjs
+      - name: Representative retrieval evaluation
+        working-directory: chat
+        run: node scripts/evaluate-retrieval.mjs

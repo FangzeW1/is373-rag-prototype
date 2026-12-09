@@ -40,3 +40,23 @@ test("rejects provider truncation finish reason",async()=>{
   const truncated='data: '+JSON.stringify({choices:[{delta:{},finish_reason:"length"}]})+'\n\n';
   await assert.rejects(consumeChatStream(readerFor(delta+truncated+evidence+complete)),/did not finish normally/);
 });
+
+test("reports incremental tokens before verified completion", async () => {
+  const updates = [];
+  const second = 'data: ' + JSON.stringify({choices:[{delta:{content:" continues"}}]}) + "\n\n";
+  const output = await consumeChatStream(readerFor(delta + second + finish + evidence + complete), partial => updates.push(partial));
+  assert.deepEqual(updates, ["An explanation", "An explanation continues"]);
+  assert.equal(output.answer, "An explanation continues");
+});
+test("rejects a stream that claims completion without evidence", async () => {
+  await assert.rejects(consumeChatStream(readerFor(delta + finish + complete)), /Incomplete stream/);
+});
+test("rejects a stream that ends after its evidence but before complete", async () => {
+  await assert.rejects(consumeChatStream(readerFor(delta + finish + evidence)), /Incomplete stream/);
+});
+test("rejects an empty finished answer", async () => {
+  await assert.rejects(consumeChatStream(readerFor(finish + evidence + complete)), /Incomplete stream/);
+});
+test("rejects extra content after completion", async () => {
+  await assert.rejects(consumeChatStream(readerFor(delta + finish + evidence + complete + delta)), /Unexpected data after completion/);
+});

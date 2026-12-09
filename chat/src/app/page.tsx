@@ -2,9 +2,12 @@
 "use client";
 
 import { createElement, useRef, useState, type ReactNode } from "react";
+import styles from "./page.module.css";
 import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
 type RetrievedEvidence = {
+  passage?: number;
+  id?: string;
   source: string;
   text: string;
 };
@@ -145,13 +148,17 @@ function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
 }
 
 export default function Home() {
+  const [history, setHistory] = useState<{question: string; answer: string; evidence: RetrievedEvidence[]}[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [lastQuestion, setLastQuestion] = useState("");
   const [retrievedEvidence, setRetrievedEvidence] = useState<RetrievedEvidence[]>([]);
   const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "retrieving" | "generating" | "complete" | "stopped" | "error">("idle");
   const [error, setError] = useState("");
 
   const inFlight = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
   const evidenceGroups = new Map<string, RetrievedEvidence[]>();
   for (const evidence of retrievedEvidence) {
     const passages = evidenceGroups.get(evidence.source) ?? [];
@@ -163,10 +170,16 @@ export default function Home() {
     event.preventDefault();
     if (!question.trim() || inFlight.current) return;
     inFlight.current = true;
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
-    const previousAnswer = answer;
-    const previousEvidence = retrievedEvidence;
+    setPhase("retrieving");
+    const submittedQuestion = question.trim();
+    if (phase === "complete" && answer) setHistory(items => [...items, { question: lastQuestion, answer, evidence: retrievedEvidence }]);
+    setLastQuestion(submittedQuestion);
+    setAnswer("");
+    setQuestion("");
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
     setRetrievedEvidence([]);
@@ -174,8 +187,9 @@ export default function Home() {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question: submittedQuestion }),
       });
 
       if (!response.ok) {
@@ -199,7 +213,7 @@ export default function Home() {
 
       const reader = response.body.getReader();
       try {
-        const result = await consumeChatStream(reader);
+        const result = await consumeChatStream(reader, (partialAnswer: string) => { setAnswer(partialAnswer); setPhase("generating"); });
         setAnswer(
           result.answer
             .replace(/^\s*\*?Source:\s*[^\n]+\*?\s*$/gim, "")
@@ -207,142 +221,93 @@ export default function Home() {
             .trim()
         );
         setRetrievedEvidence(result.evidence);
+        setPhase("complete");
       } finally {
         reader.releaseLock();
       }
     } catch (err) {
       console.warn("Demo request failed:", err);
-      setAnswer(previousAnswer);
-      setRetrievedEvidence(previousEvidence);
-      setError(failureMessage);
+      setAnswer("");
+      setRetrievedEvidence([]);
+      setQuestion(current => current || submittedQuestion);
+      setError(controller.signal.aborted ? "Generation stopped. The incomplete response was discarded." : failureMessage);
+      setPhase(controller.signal.aborted ? "stopped" : "error");
     } finally {
+      abortRef.current = null;
       inFlight.current = false;
       setLoading(false);
     }
   }
 
+  const suggestions = [
+    "How does ATLAS discover employers across industries?",
+    "How does ATLAS classify internships and verify deadlines?",
+    "What security and status rules does Bench & Bolt enforce?",
+    "How does the knowledge explorer retrieve and stream answers?",
+  ];
   return (
-    <main
-      style={{
-        maxWidth: 760,
-        margin: "24px auto",
-        padding: 24,
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      <h1>RAG Chatbot</h1>
-      <p style={{ margin: "8px 0 24px", lineHeight: 1.55 }}>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
-
-      <form onSubmit={ask}>
-        <label htmlFor="question-input" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>
-          Ask a question about my projects
-        </label>
-        <p id="question-guidance" style={{ margin: "0 0 8px", fontSize: 14 }}>
-          Ask about documented engineering decisions, architecture, or testing (up to 2,000 characters).
-        </p>
-        <textarea
-          id="question-input"
-          aria-describedby="question-guidance"
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Why was LanceDB selected for this project?"
-          rows={4}
-          maxLength={2000}
-          style={{
-            width: "100%",
-            font: "inherit",
-            lineHeight: 1.5,
-            padding: 12,
-            border: "1px solid #888",
-            borderRadius: 8,
-            color: "#111",
-            background: "#fff",
-          }}
-        />
-
-        <button
-          type="submit"
-          disabled={loading || !question.trim()}
-          style={{
-            marginTop: 12,
-            padding: "10px 18px",
-            borderRadius: 8,
-            background: "#245fc4",
-            color: "white",
-            cursor: loading ? "wait" : "pointer",
-            opacity: loading || !question.trim() ? 0.65 : 1,
-          }}
-        >
-          {loading ? "Generating..." : "Send"}
-        </button>
-      </form>
-
-      {error && (
-        <div role="alert" style={{ marginTop: 16, padding: 14, border: "1px solid #e5c98b", borderRadius: 8, background: "#fff8e8", color: "#674900" }}>
-          <strong>Demo notice</strong>
-          <p style={{ margin: "4px 0 0" }}>{error}</p>
-          {answer && <p style={{ margin: "4px 0 0" }}>Your previous response is shown below.</p>}
-        </div>
-      )}
-      {loading && <p role="status">Retrieving documents and generating a response…</p>}
-
-      <section aria-busy={loading} style={{ marginTop: 32, lineHeight: 1.6 }}>
-        <h2>{error && answer ? "Previous response" : "Response"}</h2>
-        <div className="answer-markdown" style={{ margin: "12px 0 24px" }}>
-          {loading ? <p>Waiting for response...</p> : answer ? renderMarkdown(answer, "answer") : <p>No response yet.</p>}
-        </div>
-        {Array.from(evidenceGroups, ([source, passages]) => (
-          <details
-            key={source}
-            style={{
-              marginTop: 10,
-              padding: "10px 12px",
-              border: "1px solid #d5dbe5",
-              borderRadius: 8,
-              background: "#f8faff",
-              color: "#1f2937",
-            }}
-          >
-            <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-              Source evidence · {source} · {passages.length}{" "}
-              {passages.length === 1 ? "passage" : "passages"}
-            </summary>
-            <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
-              Original retrieved passage; this is retrieval evidence, not a
-              verified claim-level citation.
-            </p>
-            <a
-              href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: 14,
-                color: "#1d4ed8",
-                textDecoration: "underline",
-              }}
-            >
-              Open Markdown document
-            </a>
-            {passages.map((passage, index) => (
-              <article
-                key={`${source}-${index}`}
-                style={{
-                  marginTop: 12,
-                  paddingTop: 10,
-                  borderTop: "1px solid #d5dbe5",
-                  fontSize: 13,
-                  lineHeight: 1.6,
-                }}
-              >
-                <strong>Passage {index + 1}</strong>
-                <div style={{ whiteSpace: "normal" }}>
-                  {renderMarkdown(passage.text, `${source}-${index}`)}
-                </div>
-              </article>
+    <main className={styles.shell}>
+      <header className={styles.nav}>
+        <a className={styles.brand} href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
+        <a href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
+      </header>
+      <div className={styles.content}>
+        <section className={styles.intro}>
+          <div className={styles.stars} aria-hidden="true">✦ · ✧ · ✦</div>
+          <p className={styles.eyebrow}>PORTFOLIO / DOCUMENT-GROUNDED AI</p>
+          <h1>Explore the thinking behind the work<span>.</span></h1>
+          <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>
+        </section>
+        {!answer && !loading && <section className={styles.examples} aria-label="Suggested questions">
+          <h2>START A CONVERSATION</h2>
+          <div className={styles.promptGrid}>
+            {suggestions.map(item => <button key={item} type="button" onClick={() => { setQuestion(item); document.getElementById("question-input")?.focus(); }}>{item}<span aria-hidden="true">↗</span></button>)}
+          </div>
+        </section>}
+        {history.map((turn, index) => <div key={index}>
+          <div className={styles.questionBubble}><span>YOU</span><p>{turn.question}</p></div>
+          <section className={styles.response}><div className={styles.responseTop}>✦ KNOWLEDGE EXPLORER</div><div className={styles.markdown}>{renderMarkdown(turn.answer, `history-${index}`)}</div>
+          <section className={styles.evidence}><h2>Retrieved evidence</h2>{turn.evidence.map((item, i) => <details className={styles.source} key={i}><summary>Passage {item.passage ?? i + 1} · {item.source}</summary>{renderMarkdown(item.text, `history-${index}-${i}`)}<a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(item.source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a></details>)}</section></section>
+        </div>)}
+        {(answer || loading || error) && <>
+          {lastQuestion && <div className={styles.questionBubble}><span>YOU</span><p>{lastQuestion}</p></div>}
+          <section className={styles.response} aria-busy={loading}>
+          <div className={styles.responseTop}><span aria-hidden="true">✦</span> KNOWLEDGE EXPLORER
+            <span className={styles.status} role="status">{phase === "retrieving" ? "Retrieving evidence…" : phase === "generating" ? "Writing response…" : phase === "complete" ? "Complete" : phase === "stopped" ? "Stopped" : "Interrupted"}</span>
+          </div>
+          {error && <p role="alert" className={styles.notice}>{error}</p>}
+          <div className={styles.markdown}>
+            {answer ? renderMarkdown(answer, "answer") : <p>{loading ? "Searching project documents…" : "Ask another question to continue."}</p>}
+            {loading && answer && <span className={styles.cursor} aria-hidden="true">▍</span>}
+          </div>
+          {!!retrievedEvidence.length && <section className={styles.evidence}><h2>Retrieved evidence <small>{retrievedEvidence.length} passages</small></h2>
+            {Array.from(evidenceGroups, ([source, passages]) => (
+              <details className={styles.source} key={source}>
+                <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
+                <p>Passage references match retrieval order, but generated claims are not independently verified.</p>
+                <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
+                {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
+                  <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, source + index)}
+                </article>)}
+              </details>
             ))}
-          </details>
-        ))}
-      </section>
+          </section>}
+        </section></>}
+        <div className={styles.dock}>
+          <form className={styles.composer} onSubmit={ask}>
+            <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
+            <textarea id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
+              placeholder="Ask me about my projects, research, or the technologies I use…"
+              onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
+              rows={2} maxLength={2000} aria-describedby="composer-hint" />
+            <div className={styles.controls}><span id="composer-hint">{question.length}/2000 · Enter to ask · Shift+Enter for a new line</span>
+              {loading ? <button className={styles.stop} type="button" onClick={() => abortRef.current?.abort()}>■ Stop</button>
+                : <button className={styles.send} type="submit" aria-label="Ask question" disabled={!question.trim()}>↑</button>}
+            </div>
+          </form>
+          <p className={styles.disclaimer}>Each question is retrieved independently. Conversation history stays on this page. Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</p>
+        </div>
+      </div>
     </main>
   );
 }

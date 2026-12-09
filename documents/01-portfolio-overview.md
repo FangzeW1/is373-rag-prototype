@@ -18,6 +18,10 @@ The explorer prefers paragraph and sentence boundaries when chunking documents, 
 
 The portfolio and RAG application have separate deployment environments. GitHub Pages serves the portfolio's static content, while a Docker container runs the Next.js application on DigitalOcean. This separation allows the AI application to be updated independently of the portfolio website.
 
+## Featured applications
+
+ATLAS discovers employer-hosted opportunities across industries and provides optional evidence-grounded AI career analysis. Bench & Bolt is a team-built staff repair inquiry application with persistent SQLite storage and controlled status transitions. See 06-atlas.md and 07-bench-bolt.md for current project-specific details.
+
 ## Calculator deployment
 
 The calculator project demonstrates deployment of a pinned container image to existing server infrastructure using Docker and Traefik. Its documented checks include HTTPS connectivity, API responses, and neighboring service availability. It is a deployment exercise rather than a new infrastructure implementation.
@@ -31,3 +35,6 @@ The portfolio knowledge explorer reuses the original RAG architecture with a new
 ## Career direction
 
 The portfolio investigates AI application engineering and forward-deployed engineering. Its technical projects explore skills relevant to these roles, including application integration, document retrieval, deployment, verification, and communicating engineering decisions.
+
+## Celestial portfolio visual design
+The static portfolio's December 2026 redesign uses a restrained celestial and mechanical visual language rather than a realistic, dense starfield. The homepage contains an interactive, orbiting project constellation with a central idea-focused motif, subtle stars and twinkling details; the Projects page includes slow animated clockwork elements. Constellations and decorative motion are subordinate to readable text and usable project links. Layout changes account for mobile navigation and smaller screens, and animations should honor the browser's reduced-motion preference. These elements are implemented using static HTML, CSS, SVG and JavaScript in the portfolio repository; the separate RAG chat interface uses a complementary, warm celestial-inspired theme. Source: [portfolio homepage implementation](https://github.com/FangzeW1/portfolio-research/blob/main/docs/index.html) and [projects page implementation](https://github.com/FangzeW1/portfolio-research/blob/main/docs/projects.html).

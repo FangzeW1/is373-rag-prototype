@@ -34,11 +34,11 @@ The Next.js API route embeds the user's question and searches LanceDB for up to 
 
 ## Answer generation
 
-The application sends the question and retrieved context to Groq's openai/gpt-oss-20b model. The system prompt instructs the model to answer only from supplied evidence and acknowledge insufficient information. Responses are transported as a stream, but the browser displays the answer only after verified completion; interrupted responses are rejected.
+The application sends the question and retrieved context to Groq's openai/gpt-oss-20b model. The system prompt instructs the model to answer only from supplied evidence and acknowledge insufficient information. The server forwards Groq server-sent events to the browser. The browser displays tokens progressively while generation is in progress, and only labels a response complete after a normal provider stop, retrieved-evidence payload and server completion event. Interrupted responses are discarded so partial text is not mistaken for a finished answer.
 
 ## Source transparency
 
-The browser groups retrieved passages by source filename into one expandable panel per document. Each panel shows the passage count, individually numbered passages in their original retrieval order, and one link to the full Markdown document. Basic Markdown formatting is rendered for readability; raw HTML is displayed as text, and links are restricted to safe web or local-reference URLs. The existing disclaimer clarifies that retrieved text is evidence, not a verified claim-level citation.
+The conversational browser interface uses a compact arrow submit control, Enter to submit, Shift+Enter for a new line, a Stop control during generation, and restrained celestial styling. The browser groups retrieved passages by source filename into one expandable panel per document. Each panel shows the passage count, individually numbered passages in their original retrieval order, and one link to the full Markdown document. Basic Markdown formatting is rendered for readability; raw HTML is displayed as text, and links are restricted to safe web or local-reference URLs. The existing disclaimer clarifies that retrieved text is evidence, not a verified claim-level citation.
 
 ## Implementation references
 
@@ -46,3 +46,9 @@ Ingestion: chat/scripts/ingest.mjs
 Retrieval and generation: chat/src/app/api/chat/route.ts
 Browser interface: chat/src/app/page.tsx
 Source inventory: documents/manifest.json
+
+## Conversation display and request scope
+The revised interface retains completed exchanges and their evidence in browser page memory. Interrupted answers are discarded and the submitted question can be retried. Each question is sent independently to the retrieval API; previous messages are not included in the model prompt. Reloading the page clears the displayed history. This is not persistent chat storage or multi-turn contextual retrieval.
+
+## Retrieval answer to an engineering question
+To retrieve passages, the Portfolio Technical Knowledge Explorer first uses Hugging Face Transformers and the Xenova/all-MiniLM-L6-v2 embedding model to convert each user question to a normalized 384-dimensional vector. It performs local LanceDB vector nearest-neighbor search against the chunk embeddings generated during ingestion, takes up to eight candidate passages, removes duplicate source-and-text pairs, and sends up to five distinct passages as context to the Groq language model. This is semantic vector retrieval, not graph traversal or a separate search database service. Different questions can retrieve different source sections; conversational history is displayed in browser memory but not passed into the model context.

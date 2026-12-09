@@ -1,21 +1,25 @@
-# IS373 — Individual RAG App + Technical Research
+# IS373 — Portfolio Technical Knowledge Explorer (RAG)
 
 **[Read the portfolio case study](CASE-STUDY.md)**
 
-## Current hosted application — December 2026
+## Application and knowledge base — December 2026
 
-The **Portfolio Technical Knowledge Explorer** is publicly hosted at [rag.fwang-is373.lol](https://rag.fwang-is373.lol). It uses the original RAG retrieval and deployment architecture, with current portfolio technical documents replacing the original TaskNest corpus.
+The **[Portfolio Technical Knowledge Explorer](https://rag.fwang-is373.lol/)** is a public, educational retrieval-augmented generation demo. Next.js provides a conversational interface and a server-side SSE endpoint; MiniLM embeds questions and Markdown passages, LanceDB retrieves evidence, and Groq generates answers conditioned on the retrieved text.
 
-- **Chunking:** Current ingestion splits Markdown by section, targeting about 1,100 characters per passage without overlap.
-- **Evidence display:** Retrieved passages are grouped by source document in expandable panels with a passage count, numbered passages, safe basic Markdown formatting, and one full-document link per source.
+- **Corpus:** Eight curated Markdown documents about the portfolio, RAG architecture, deployment, testing, limitations, ATLAS, Bench & Bolt, and the portfolio's research articles. The latest knowledge base is included only after a new image build and deployment.
+- **Chunking:** Approximately 1,100 characters per section-aware passage, preferring paragraph and sentence breaks without overlap.
+- **Retrieval:** Up to eight vector candidates, with up to five distinct passages supplied to the model. This is vector retrieval, not graph, hybrid, or live web search.
+- **Streaming:** Progressive server-sent events, Stop control, and rejection of incomplete streams. Completed exchanges are displayed in page memory; earlier exchanges are not sent to the backend for contextual follow-up.
+- **Evidence:** Expandable grouped sources with numbered passages and links to their full Markdown documents. Model-generated numbered references are not independently verified claim-level citations.
+- **Release:** The GitHub Actions PR workflow runs tests, lint, TypeScript, build, ingestion and diagnostic retrieval evaluation. Merging `main` builds and publishes a GHCR image; deploying that image to DigitalOcean is a separate action.
 
-- [Active technical knowledge base](documents/)
-- [Source manifest](documents/manifest.json)
-- [Archived TaskNest knowledge base](archive/tasknest-documents/)
-- [Hosted demonstration](https://rag.fwang-is373.lol)
+- [Knowledge base](documents/)
+- [Corpus manifest](documents/manifest.json)
+- [Technical research coverage](documents/08-portfolio-research.md)
+- [Archived historical TaskNest corpus](archive/tasknest-documents/)
+- [Hosted demonstration](https://rag.fwang-is373.lol/)
 
-The original Plan-stage research and evaluation below are retained as **historical evidence**. Their results and limitations describe the original TaskNest corpus, not the current hosted portfolio corpus.
-
+The Plan-stage research and evaluation below remain **historical evidence** of the original TaskNest experiment; they do not establish the accuracy of the replacement portfolio corpus.
 
 ## Historical (Plan stage) — TaskNest prototype
 
@@ -36,7 +40,7 @@ This is an **IS373** research and application project. It is separate from my IS
 | **Technical research and references** | [Research notes](research/research.md) |
 | **Implementation** | [Ingestion script](chat/scripts/ingest.mjs) · [Chat API](chat/src/app/api/chat/route.ts) · [Next.js interface](chat/src/app/page.tsx) |
 | **Published research website** | [VitePress research site](https://fangzew1.github.io/is373-rag-prototype/) |
-| **Local demonstration** | [Screenshot walkthrough on separate portfolio site](https://fangzew1.github.io/is218-portfolio-research/projects.html#rag-walkthrough) |
+| **Local demonstration** | [Screenshot walkthrough on separate portfolio site](https://fangzew1.github.io/portfolio-research/rag-case-study.html#rag-walkthrough) |
 
 ## Implemented local prototype (historical Plan stage)
 
