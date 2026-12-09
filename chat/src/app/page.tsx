@@ -152,6 +152,7 @@ export default function Home() {
   const [answer, setAnswer] = useState("");
   const [retrievedEvidence, setRetrievedEvidence] = useState<RetrievedEvidence[]>([]);
   const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "retrieving" | "generating" | "complete" | "stopped" | "error">("idle");
   const [error, setError] = useState("");
 
   const inFlight = useRef(false);
@@ -171,6 +172,7 @@ export default function Home() {
     abortRef.current = controller;
 
     setLoading(true);
+    setPhase("retrieving");
     const previousAnswer = answer;
     setAnswer("");
     const previousEvidence = retrievedEvidence;
@@ -207,7 +209,7 @@ export default function Home() {
 
       const reader = response.body.getReader();
       try {
-        const result = await consumeChatStream(reader, (partialAnswer: string) => setAnswer(partialAnswer));
+        const result = await consumeChatStream(reader, (partialAnswer: string) => { setAnswer(partialAnswer); setPhase("generating"); });
         setAnswer(
           result.answer
             .replace(/^\s*\*?Source:\s*[^\n]+\*?\s*$/gim, "")
@@ -215,6 +217,7 @@ export default function Home() {
             .trim()
         );
         setRetrievedEvidence(result.evidence);
+        setPhase("complete");
       } finally {
         reader.releaseLock();
       }
@@ -223,6 +226,7 @@ export default function Home() {
       setAnswer(previousAnswer);
       setRetrievedEvidence(previousEvidence);
       setError(controller.signal.aborted ? "Generation stopped. The incomplete response was discarded." : failureMessage);
+      setPhase(controller.signal.aborted ? "stopped" : "error");
     } finally {
       abortRef.current = null;
       inFlight.current = false;
@@ -257,7 +261,7 @@ export default function Home() {
         </section>}
         {(answer || loading || error) && <section className={styles.response} aria-busy={loading}>
           <div className={styles.responseTop}><span aria-hidden="true">✦</span> KNOWLEDGE EXPLORER
-            <span className={styles.status} role="status">{loading ? answer ? "Writing response…" : "Retrieving evidence…" : error ? "Interrupted" : "Complete"}</span>
+            <span className={styles.status} role="status">{phase === "retrieving" ? "Retrieving evidence…" : phase === "generating" ? "Writing response…" : phase === "complete" ? "Complete" : phase === "stopped" ? "Stopped" : "Interrupted"}</span>
           </div>
           {error && <p role="alert" className={styles.notice}>{error}</p>}
           <div className={styles.markdown}>
