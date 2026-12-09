@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Technical Knowledge Explorer — local application
 
-## Getting Started
+This directory contains the Next.js frontend and RAG API for the portfolio technical knowledge explorer. The repository root contains the seven-document Markdown corpus, ingest tooling and container configuration.
 
-First, run the development server:
+## Verify and start locally (Node.js 22)
+
+From the repository root:
 
 ```bash
+cd ~/projects/is373-rag-prototype
+git switch feature/final-rag-overhaul
+git pull --ff-only
+cd chat
+npm ci
+npm test
+npm run lint
+npx tsc --noEmit
+npm run build
+node scripts/ingest.mjs
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. **Do not commit secrets.** The API needs `GROQ_API_KEY` in an untracked `chat/.env.local` file for actual responses. The browser does not receive this key. Ingestion downloads the MiniLM model on a fresh machine, stores chunk embeddings in the repository-root `rag-data` directory, and recreates the LanceDB table from the current Markdown files. Re-ingest after updating the corpus.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Test conversational behavior
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Ask an ATLAS classification or deadline question, a Bench & Bolt security question, and a RAG architecture question. Confirm incremental answer rendering, expandable numbered evidence and full-document links. Ask another question and verify prior completed turns remain visible while retrieval is independent for each request. Use the Stop control during generation and verify the incomplete response is discarded and the question is restored; reload to confirm page-memory history resets. Try an unsupported question and inspect whether the answer acknowledges missing evidence rather than inventing facts. Check 320px and 375px mobile layouts, keyboard Enter/Shift+Enter, and reduced-motion styling.
 
-## Learn More
+## Constraints and deployment
 
-To learn more about Next.js, take a look at the following resources:
+The app uses local LanceDB, Xenova/all-MiniLM-L6-v2 embeddings and Groq generation. It permits one active generation and up to 30 requests per hour per running process. Streaming is completed only when Groq and the server both report normal completion. Do not merge or deploy the feature branch without approval; the live chatbot may still use the earlier corpus and interface.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Read [the repository README](../README.md) for architecture and production setup. The [feature branch CI](https://github.com/FangzeW1/is373-rag-prototype/actions) runs unit tests, lint, TypeScript, build, ingestion and retrieval diagnostics. The dependency audit is diagnostic and does not establish a clean vulnerability report.
