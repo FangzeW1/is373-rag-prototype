@@ -148,6 +148,7 @@ function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
 }
 
 export default function Home() {
+  const [history, setHistory] = useState<{question: string; answer: string; evidence: RetrievedEvidence[]}[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [lastQuestion, setLastQuestion] = useState("");
@@ -175,11 +176,9 @@ export default function Home() {
     setLoading(true);
     setPhase("retrieving");
     const submittedQuestion = question.trim();
-    const previousAnswer = answer;
+    if (phase === "complete" && answer) setHistory(items => [...items, { question: lastQuestion, answer, evidence: retrievedEvidence }]);
     setLastQuestion(submittedQuestion);
     setAnswer("");
-    const previousEvidence = retrievedEvidence;
-    const previousQuestion = lastQuestion;
     setQuestion("");
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
@@ -228,9 +227,9 @@ export default function Home() {
       }
     } catch (err) {
       console.warn("Demo request failed:", err);
-      setAnswer(previousAnswer);
-      setRetrievedEvidence(previousEvidence);
-      setLastQuestion(previousAnswer ? previousQuestion : submittedQuestion);
+      setAnswer("");
+      setRetrievedEvidence([]);
+      setQuestion(current => current || submittedQuestion);
       setError(controller.signal.aborted ? "Generation stopped. The incomplete response was discarded." : failureMessage);
       setPhase(controller.signal.aborted ? "stopped" : "error");
     } finally {
@@ -265,6 +264,11 @@ export default function Home() {
             {suggestions.map(item => <button key={item} type="button" onClick={() => { setQuestion(item); document.getElementById("question-input")?.focus(); }}>{item}<span aria-hidden="true">↗</span></button>)}
           </div>
         </section>}
+        {history.map((turn, index) => <div key={index}>
+          <div className={styles.questionBubble}><span>YOU</span><p>{turn.question}</p></div>
+          <section className={styles.response}><div className={styles.responseTop}>✦ KNOWLEDGE EXPLORER</div><div className={styles.markdown}>{renderMarkdown(turn.answer, `history-${index}`)}</div>
+          <section className={styles.evidence}><h2>Retrieved evidence</h2>{turn.evidence.map((item, i) => <details className={styles.source} key={i}><summary>Passage {item.passage ?? i + 1} · {item.source}</summary>{renderMarkdown(item.text, `history-${index}-${i}`)}<a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(item.source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a></details>)}</section></section>
+        </div>)}
         {(answer || loading || error) && <>
           {lastQuestion && <div className={styles.questionBubble}><span>YOU</span><p>{lastQuestion}</p></div>}
           <section className={styles.response} aria-busy={loading}>
@@ -281,7 +285,7 @@ export default function Home() {
               <details className={styles.source} key={source}>
                 <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
                 <p>Passage references match retrieval order, but generated claims are not independently verified.</p>
-                <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/feature/final-rag-overhaul/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
+                <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
                 {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
                   <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, source + index)}
                 </article>)}
@@ -301,7 +305,7 @@ export default function Home() {
                 : <button className={styles.send} type="submit" aria-label="Ask question" disabled={!question.trim()}>↑</button>}
             </div>
           </form>
-          <p className={styles.disclaimer}>Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</p>
+          <p className={styles.disclaimer}>Each question is retrieved independently. Conversation history stays on this page. Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</p>
         </div>
       </div>
     </main>
