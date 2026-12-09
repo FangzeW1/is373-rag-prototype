@@ -150,6 +150,7 @@ function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
 export default function Home() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [lastQuestion, setLastQuestion] = useState("");
   const [retrievedEvidence, setRetrievedEvidence] = useState<RetrievedEvidence[]>([]);
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState<"idle" | "retrieving" | "generating" | "complete" | "stopped" | "error">("idle");
@@ -173,9 +174,13 @@ export default function Home() {
 
     setLoading(true);
     setPhase("retrieving");
+    const submittedQuestion = question.trim();
+    setLastQuestion(submittedQuestion);
+    setQuestion("");
     const previousAnswer = answer;
     setAnswer("");
     const previousEvidence = retrievedEvidence;
+    const previousQuestion = lastQuestion;
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
     setRetrievedEvidence([]);
@@ -185,7 +190,7 @@ export default function Home() {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question: submittedQuestion }),
       });
 
       if (!response.ok) {
@@ -225,6 +230,7 @@ export default function Home() {
       console.warn("Demo request failed:", err);
       setAnswer(previousAnswer);
       setRetrievedEvidence(previousEvidence);
+      setLastQuestion(previousAnswer ? previousQuestion : submittedQuestion);
       setError(controller.signal.aborted ? "Generation stopped. The incomplete response was discarded." : failureMessage);
       setPhase(controller.signal.aborted ? "stopped" : "error");
     } finally {
@@ -259,7 +265,9 @@ export default function Home() {
             {suggestions.map(item => <button key={item} type="button" onClick={() => { setQuestion(item); document.getElementById("question-input")?.focus(); }}>{item}<span aria-hidden="true">↗</span></button>)}
           </div>
         </section>}
-        {(answer || loading || error) && <section className={styles.response} aria-busy={loading}>
+        {(answer || loading || error) && <>
+          {lastQuestion && <div className={styles.questionBubble}><span>YOU</span><p>{lastQuestion}</p></div>}
+          <section className={styles.response} aria-busy={loading}>
           <div className={styles.responseTop}><span aria-hidden="true">✦</span> KNOWLEDGE EXPLORER
             <span className={styles.status} role="status">{phase === "retrieving" ? "Retrieving evidence…" : phase === "generating" ? "Writing response…" : phase === "complete" ? "Complete" : phase === "stopped" ? "Stopped" : "Interrupted"}</span>
           </div>
@@ -280,7 +288,7 @@ export default function Home() {
               </details>
             ))}
           </section>}
-        </section>}
+        </section></>}
         <div className={styles.dock}>
           <form className={styles.composer} onSubmit={ask}>
             <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
