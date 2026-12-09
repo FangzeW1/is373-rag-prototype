@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DESTINATIONS, recommendDestinations } from "./navigation-registry.mjs";
+
+test("Every approved destination uses a canonical, secure HTTPS URL", () => {
+  const unique = new Set();
+  for (const destination of DESTINATIONS) {
+    const url = new URL(destination.url);
+    assert.equal(url.protocol, "https:");
+    assert.ok(["fangzew1.github.io","atlas.fwang-is373.lol"].includes(url.hostname));
+    assert.equal(url.username, "");
+    assert.equal(url.password, "");
+    assert.ok(!unique.has(destination.id));
+    unique.add(destination.id);
+  }
+});
+
+test("Technical questions do not cause unsolicited navigation suggestions", () => {
+  assert.deepEqual(recommendDestinations("How does ATLAS use embeddings?"), []);
+});
+
+test("Navigation questions return only registered destinations", () => {
+  const recommendations = recommendDestinations("Where can I read the ATLAS case study?");
+  assert.ok(recommendations.some(destination => destination.id === "atlas"));
+  for (const recommendation of recommendations) {
+    assert.ok(DESTINATIONS.includes(recommendation));
+  }
+});
+
+test("Unknown navigation questions fall back to approved site indexes", () => {
+  assert.deepEqual(recommendDestinations("Where can I find everything about an unknown subject?").map(item => item.id),
+    ["projects","research","contact"]);
+});
