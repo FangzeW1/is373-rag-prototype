@@ -2,7 +2,7 @@
 
 ## Retrieval accuracy
 
-Vector similarity does not guarantee factual relevance. The application retrieves three nearest chunks without an explicitly implemented minimum relevance threshold. Irrelevant passages may therefore be retrieved when a question falls outside the knowledge base.
+Vector similarity does not guarantee factual relevance. The application retrieves up to eight nearest candidates and selects up to five distinct passages without an explicitly implemented minimum relevance threshold. Irrelevant passages may therefore be retrieved when a question falls outside the knowledge base.
 
 ## Insufficient evidence
 
@@ -14,7 +14,7 @@ Retrieved filenames show which documents contributed context to the generation r
 
 ## Chunking trade-offs
 
-The earlier fixed-size character splitter could divide words and sentences. The current ingestion prefers paragraph and sentence boundaries, falls back to word boundaries, and retains overlap where practical. It does not currently use heading-aware structure; very long individual words may exceed the target chunk size rather than being split.
+The earlier fixed-size character splitter could divide words and sentences. The current ingestion prefers paragraph and sentence boundaries, falls back to word boundaries, and separates Markdown sections, targeting 1100 characters without overlap; very long individual words may exceed the target chunk size rather than being split.
 
 ## Retrieval alternatives
 
@@ -42,4 +42,4 @@ Historical manual checks cover only a small collection of questions. Broader eva
 
 ## Future improvements
 
-Potential improvements include heading-aware chunking, exact passage references, relevance thresholds, retrieval benchmarks, structured evaluation cases, and operational monitoring. These are possible extensions, not currently implemented capabilities.
+Potential improvements include improved section metadata, exact passage references, relevance thresholds, retrieval benchmarks, structured evaluation cases, and operational monitoring. These are possible extensions, not currently implemented capabilities.
