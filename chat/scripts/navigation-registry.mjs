@@ -3,7 +3,7 @@
  * These records are also the only links the interface recommends.
  */
 export const DESTINATIONS = Object.freeze([
-  { id: "home", label: "Portfolio home", url: "https://fangzew1.github.io/portfolio-research/", terms: ["home", "homepage", "portfolio", "about", "introduction"] },
+  { id: "home", label: "Portfolio home", url: "https://fangzew1.github.io/portfolio-research/", terms: ["home", "homepage", "portfolio", "introduction"] },
   { id: "projects", label: "All projects", url: "https://fangzew1.github.io/portfolio-research/projects.html", terms: ["project", "projects", "work", "applications"] },
   { id: "research", label: "Research articles", url: "https://fangzew1.github.io/portfolio-research/research.html", terms: ["research", "articles", "writing", "notes"] },
   { id: "contact", label: "Contact form", url: "https://fangzew1.github.io/portfolio-research/contact.html", terms: ["contact", "email", "reach out", "message"] },
