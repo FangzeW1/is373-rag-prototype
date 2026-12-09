@@ -137,11 +137,14 @@ export async function POST(request: NextRequest) {
 
     const encoder = new TextEncoder();
     const reader = upstream.body.getReader();
+    const upstreamAbort = () => { void reader.cancel("Browser disconnected").catch(() => {}); };
+    request.signal.addEventListener("abort", upstreamAbort, { once: true });
 
     let cancelled = false;
     const stream = new ReadableStream({
       async cancel(reason) {
         cancelled = true;
+        request.signal.removeEventListener("abort", upstreamAbort);
         await reader.cancel(reason).catch(() => {});
       },
       async start(controller) {
@@ -202,6 +205,7 @@ export async function POST(request: NextRequest) {
           }
         } finally {
           busy = false;
+          request.signal.removeEventListener("abort", upstreamAbort);
           reader.releaseLock();
         }
       }
