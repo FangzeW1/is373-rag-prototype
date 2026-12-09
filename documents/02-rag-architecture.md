@@ -49,3 +49,6 @@ Source inventory: documents/manifest.json
 
 ## Conversation display and request scope
 The revised interface retains completed exchanges and their evidence in browser page memory. Interrupted answers are discarded and the submitted question can be retried. Each question is sent independently to the retrieval API; previous messages are not included in the model prompt. Reloading the page clears the displayed history. This is not persistent chat storage or multi-turn contextual retrieval.
+
+## Retrieval answer to an engineering question
+To retrieve passages, the Portfolio Technical Knowledge Explorer first uses Hugging Face Transformers and the Xenova/all-MiniLM-L6-v2 embedding model to convert each user question to a normalized 384-dimensional vector. It performs local LanceDB vector nearest-neighbor search against the chunk embeddings generated during ingestion, takes up to eight candidate passages, removes duplicate source-and-text pairs, and sends up to five distinct passages as context to the Groq language model. This is semantic vector retrieval, not graph traversal or a separate search database service. Different questions can retrieve different source sections; conversational history is displayed in browser memory but not passed into the model context.
