@@ -1,0 +1,31 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as lancedb from "@lancedb/lancedb";
+import { pipeline } from "@huggingface/transformers";
+
+const cases = [
+  ["Which recruitment providers does ATLAS support today?", "06-atlas.md", /Lever.*Greenhouse.*Ashby/s],
+  ["How are signed-in ATLAS career profiles saved?", "06-atlas.md", /autosave|debounce/i],
+  ["How does Bench & Bolt prevent invalid repair status transitions?", "07-bench-bolt.md", /Accepted.*Completed/s],
+  ["How does Bench & Bolt protect staff routes?", "07-bench-bolt.md", /CSRF/],
+  ["How does the knowledge explorer retrieve passages?", "02-rag-architecture.md", /LanceDB|vector/i],
+  ["What happens if a streamed answer is interrupted?", "02-rag-architecture.md", /interrupt|discard/i],
+  ["Where is the static portfolio hosted?", "01-portfolio-overview.md", /GitHub Pages/],
+  ["How many active generation requests does the RAG demo allow?", "03-deployment-security.md", /one active generation/i],
+  ["What did the original TaskNest evaluation establish?", "04-testing-development.md", /historical|November/i],
+];
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const db = await lancedb.connect(path.join(root, "rag-data"));
+const table = await db.openTable("documents");
+const embed = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+let hits = 0;
+for (const [question, source, expected] of cases) {
+  const vector = await embed(question, {pooling:"mean", normalize:true});
+  const candidates = await table.vectorSearch(Array.from(vector.data, Number)).limit(8).toArray();
+  const matches = candidates.filter((candidate, index) => !candidates.slice(0,index).some(previous => String(previous.source) === String(candidate.source) && String(previous.text).trim() === String(candidate.text).trim())).slice(0,5);
+  const rank = matches.findIndex(item => item.source === source && expected.test(item.text));
+  if (rank >= 0) hits++;
+  console.log(JSON.stringify({question, expectedSource:source, rank:rank < 0 ? null : rank+1, retrieved:matches.map(item=>({source:item.source,distance:item._distance,text:item.text}))}));
+}
+console.log("Expected evidence in top five: " + hits + "/" + cases.length);
+console.log("Diagnostic only: inspect misses and answer quality before choosing any relevance threshold.");
