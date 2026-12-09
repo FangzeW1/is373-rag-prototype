@@ -297,7 +297,7 @@ export default function Home() {
           <form className={styles.composer} onSubmit={ask}>
             <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
             <textarea id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
-              placeholder="Ask about a project, an engineering decision, or a trade-off…"
+              placeholder="Ask me about my projects, research, or the technologies I use…"
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
               rows={2} maxLength={2000} aria-describedby="composer-hint" />
             <div className={styles.controls}><span id="composer-hint">{question.length}/2000 · Enter to ask · Shift+Enter for a new line</span>
