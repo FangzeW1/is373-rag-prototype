@@ -29,6 +29,9 @@ export function parseStreamEvent(event) {
   return null;
 }
 
+/** @param {{read: () => Promise<{done: boolean, value?: Uint8Array}>}} reader
+ * @param {(answer: string) => void} [onUpdate]
+ */
 export async function consumeChatStream(reader, onUpdate = () => {}) {
   const decoder = new TextDecoder();
   let buffer = "";
