@@ -175,12 +175,12 @@ export default function Home() {
     setLoading(true);
     setPhase("retrieving");
     const submittedQuestion = question.trim();
-    setLastQuestion(submittedQuestion);
-    setQuestion("");
     const previousAnswer = answer;
+    setLastQuestion(submittedQuestion);
     setAnswer("");
     const previousEvidence = retrievedEvidence;
     const previousQuestion = lastQuestion;
+    setQuestion("");
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
     setRetrievedEvidence([]);
