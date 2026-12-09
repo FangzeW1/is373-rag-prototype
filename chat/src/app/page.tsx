@@ -178,21 +178,25 @@ export default function Home() {
   // Session-scoped restoration survives static page navigation. Do not persist partial output.
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-      if (saved && Array.isArray(saved.turns)) {
-        const turns = saved.turns.filter(isTurn).slice(-12);
-        setHistory(turns.slice(0, -1));
-        if (turns.length) {
-          const recent = turns[turns.length - 1];
-          setLastQuestion(recent.question);
-          setAnswer(recent.answer);
-          setRetrievedEvidence(recent.evidence);
-          setPhase("complete");
+    // Restore after hydration rather than synchronously updating state in an effect.
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.turns)) {
+          const turns = saved.turns.filter(isTurn).slice(-12);
+          setHistory(turns.slice(0, -1));
+          if (turns.length) {
+            const recent = turns[turns.length - 1];
+            setLastQuestion(recent.question);
+            setAnswer(recent.answer);
+            setRetrievedEvidence(recent.evidence);
+            setPhase("complete");
+          }
         }
-      }
-    } catch { /* Storage may be unavailable in privacy contexts. */ }
-    setRestored(true);
+      } catch { /* Storage may be unavailable in privacy contexts. */ }
+      setRestored(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
     if (!restored || loading) return;
