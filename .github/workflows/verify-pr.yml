@@ -32,3 +32,19 @@ jobs:
       - name: Production build
         working-directory: chat
         run: npm run build
+      - name: Runtime dependency audit (diagnostic)
+        working-directory: chat
+        run: npm audit --omit=dev --json > audit-runtime.json
+        continue-on-error: true
+      - name: Upload dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-dependency-audit
+          path: chat/audit-runtime.json
+      - name: Ingest current corpus
+        working-directory: chat
+        run: node scripts/ingest.mjs
+      - name: Representative retrieval evaluation
+        working-directory: chat
+        run: node scripts/evaluate-retrieval.mjs
