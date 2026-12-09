@@ -31,3 +31,10 @@ test("Unknown navigation questions fall back to approved site indexes", () => {
   assert.deepEqual(recommendDestinations("Where can I find everything about an unknown subject?").map(item => item.id),
     ["projects","research","contact"]);
 });
+
+
+test("Whole-term matching does not confuse storage with RAG", () => {
+  const recommendations = recommendDestinations("Where can I read about storage?");
+  assert.equal(recommendations[0]?.id, "persistence");
+  assert.ok(!recommendations.some(item => item.id === "rag"));
+});
