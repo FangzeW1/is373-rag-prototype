@@ -46,3 +46,6 @@ Ingestion: chat/scripts/ingest.mjs
 Retrieval and generation: chat/src/app/api/chat/route.ts
 Browser interface: chat/src/app/page.tsx
 Source inventory: documents/manifest.json
+
+## Conversation display and request scope
+The revised interface retains completed exchanges and their evidence in browser page memory. Interrupted answers are discarded and the submitted question can be retried. Each question is sent independently to the retrieval API; previous messages are not included in the model prompt. Reloading the page clears the displayed history. This is not persistent chat storage or multi-turn contextual retrieval.
