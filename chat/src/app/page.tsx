@@ -2,7 +2,7 @@
 "use client";
 
 import { createElement, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { recommendDestinations } from "../../scripts/navigation-registry.mjs";
+import { DESTINATIONS, recommendDestinations } from "../../scripts/navigation-registry.mjs";
 import styles from "./page.module.css";
 import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
@@ -17,18 +17,9 @@ const headingTags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
 const inlineMarkdownPattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\([^)]+\))/g;
 
 function safeMarkdownHref(href: string) {
-  if ((href.startsWith("/") && !href.startsWith("//")) || href.startsWith("#")) {
-    return href;
-  }
-
-  try {
-    const url = new URL(href);
-    return url.protocol === "http:" || url.protocol === "https:"
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
+  // A generated Markdown link is not automatically trustworthy.
+  // Navigation destinations are exclusively sourced from the approved registry.
+  return DESTINATIONS.find(destination => destination.url === href)?.url ?? null;
 }
 
 function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
