@@ -5,6 +5,8 @@ import { createElement, useRef, useState, type ReactNode } from "react";
 import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
 type RetrievedEvidence = {
+  passage?: number;
+  id?: string;
   source: string;
   text: string;
 };
@@ -323,8 +325,7 @@ export default function Home() {
               {passages.length === 1 ? "passage" : "passages"}
             </summary>
             <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
-              Original retrieved passage; this is retrieval evidence, not a
-              verified claim-level citation.
+              Retrieved passages are numbered to match answer references. References are model-generated and not independently verified.
             </p>
             <a
               href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`}
@@ -349,7 +350,7 @@ export default function Home() {
                   lineHeight: 1.6,
                 }}
               >
-                <strong>Passage {index + 1}</strong>
+                <strong>Passage {passage.passage ?? index + 1}</strong>
                 <div style={{ whiteSpace: "normal" }}>
                   {renderMarkdown(passage.text, `${source}-${index}`)}
                 </div>
