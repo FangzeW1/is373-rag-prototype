@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
       "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
-        signal: AbortSignal.timeout(60000),
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(60000)]),
         headers: {
           Authorization: `Bearer ${key}`,
           "Content-Type": "application/json"
@@ -136,7 +136,12 @@ export async function POST(request: NextRequest) {
     const encoder = new TextEncoder();
     const reader = upstream.body.getReader();
 
+    let cancelled = false;
     const stream = new ReadableStream({
+      async cancel(reason) {
+        cancelled = true;
+        await reader.cancel(reason).catch(() => {});
+      },
       async start(controller) {
         try {
           // Forward provider SSE events and verify its normal finish marker.
@@ -168,6 +173,7 @@ export async function POST(request: NextRequest) {
             controller.enqueue(value);
           }
           providerBuffer += decoder.decode();
+          if (cancelled) return;
           if (!modelFinished || !providerDone || providerBuffer.trim()) throw new Error("Provider stream incomplete");
 
           controller.enqueue(
@@ -184,6 +190,7 @@ export async function POST(request: NextRequest) {
           controller.enqueue(encoder.encode('data: {"type":"complete"}\n\n'));
           controller.close();
         } catch (error) {
+          if (cancelled) return;
           console.error("Model stream interrupted:", error);
           try {
             controller.enqueue(encoder.encode('data: {"type":"stream-error"}\n\n'));
