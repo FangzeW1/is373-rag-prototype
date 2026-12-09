@@ -1,7 +1,7 @@
 
 "use client";
 
-import { createElement, useRef, useState, type ReactNode } from "react";
+import { createElement, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import styles from "./page.module.css";
 import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
@@ -147,7 +147,12 @@ function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
   return blocks;
 }
 
+const subscribeToFrame = () => () => {};
+const isEmbedded = () => window.self !== window.top;
+const serverEmbedded = () => false;
+
 export default function Home() {
+  const embedded = useSyncExternalStore(subscribeToFrame, isEmbedded, serverEmbedded);
   const [history, setHistory] = useState<{question: string; answer: string; evidence: RetrievedEvidence[]}[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -247,10 +252,10 @@ export default function Home() {
   ];
   return (
     <main className={styles.shell}>
-      <header className={styles.nav}>
-        <a className={styles.brand} href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
-        <a href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
-      </header>
+      {!embedded && <header className={styles.nav}>
+        <a className={styles.brand} target="_top" href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
+        <a target="_top" href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
+      </header>}
       <div className={styles.content}>
         <section className={styles.intro}>
           <div className={styles.stars} aria-hidden="true">✦ · ✧ · ✦</div>
