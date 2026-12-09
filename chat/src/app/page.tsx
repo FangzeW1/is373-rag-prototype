@@ -166,6 +166,7 @@ export default function Home() {
 
     setLoading(true);
     const previousAnswer = answer;
+    setAnswer("");
     const previousEvidence = retrievedEvidence;
     let failureMessage = "The demo could not complete your request. Please try again shortly.";
     setError("");
@@ -199,7 +200,7 @@ export default function Home() {
 
       const reader = response.body.getReader();
       try {
-        const result = await consumeChatStream(reader);
+        const result = await consumeChatStream(reader, (partialAnswer: string) => setAnswer(partialAnswer));
         setAnswer(
           result.answer
             .replace(/^\s*\*?Source:\s*[^\n]+\*?\s*$/gim, "")
@@ -245,7 +246,13 @@ export default function Home() {
           aria-describedby="question-guidance"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Why was LanceDB selected for this project?"
+          placeholder="Ask about my projects…"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
           rows={4}
           maxLength={2000}
           style={{
@@ -262,6 +269,7 @@ export default function Home() {
 
         <button
           type="submit"
+          aria-label="Submit question"
           disabled={loading || !question.trim()}
           style={{
             marginTop: 12,
@@ -273,7 +281,7 @@ export default function Home() {
             opacity: loading || !question.trim() ? 0.65 : 1,
           }}
         >
-          {loading ? "Generating..." : "Send"}
+          {loading ? "Generating…" : "↑"}
         </button>
       </form>
 
@@ -289,7 +297,8 @@ export default function Home() {
       <section aria-busy={loading} style={{ marginTop: 32, lineHeight: 1.6 }}>
         <h2>{error && answer ? "Previous response" : "Response"}</h2>
         <div className="answer-markdown" style={{ margin: "12px 0 24px" }}>
-          {loading ? <p>Waiting for response...</p> : answer ? renderMarkdown(answer, "answer") : <p>No response yet.</p>}
+          {answer ? renderMarkdown(answer, "answer") : <p>{loading ? "Retrieving evidence…" : "No response yet."}</p>}
+          {loading && answer && <span aria-hidden="true">▍</span>}
         </div>
         {Array.from(evidenceGroups, ([source, passages]) => (
           <details
