@@ -18,6 +18,10 @@ The explorer prefers paragraph and sentence boundaries when chunking documents, 
 
 The portfolio and RAG application have separate deployment environments. GitHub Pages serves the portfolio's static content, while a Docker container runs the Next.js application on DigitalOcean. This separation allows the AI application to be updated independently of the portfolio website.
 
+## Featured applications
+
+ATLAS discovers employer-hosted opportunities across industries and provides optional evidence-grounded AI career analysis. Bench & Bolt is a team-built staff repair inquiry application with persistent SQLite storage and controlled status transitions. See 06-atlas.md and 07-bench-bolt.md for current project-specific details.
+
 ## Calculator deployment
 
 The calculator project demonstrates deployment of a pinned container image to existing server infrastructure using Docker and Traefik. Its documented checks include HTTPS connectivity, API responses, and neighboring service availability. It is a deployment exercise rather than a new infrastructure implementation.
