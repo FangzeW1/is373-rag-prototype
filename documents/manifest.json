@@ -36,6 +36,11 @@
       "file": "07-bench-bolt.md",
       "topic": "Bench & Bolt workflow, architecture and contributions",
       "origin": "Bench & Bolt repository README, December 9, 2026"
+    },
+    {
+      "file": "08-portfolio-research.md",
+      "topic": "Portfolio research: RAG, MCP, Chat APIs, ingestion, backend, auth, persistence, testing, Docker, hosting, CI/CD and Git",
+      "origin": "FangzeW1/portfolio-research/docs articles, reviewed December 9 2026"
     }
   ]
 }
