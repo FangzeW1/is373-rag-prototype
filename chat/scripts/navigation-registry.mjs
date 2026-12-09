@@ -15,15 +15,18 @@ export const DESTINATIONS = Object.freeze([
   { id: "career", label: "Career Pathway case study", url: "https://fangzew1.github.io/portfolio-research/career-pathway-case-study.html", terms: ["career pathway", "bls", "pathways"] },
   { id: "study", label: "Interactive study lab", url: "https://fangzew1.github.io/portfolio-research/study.html", terms: ["study", "quiz", "practice"] },
   { id: "testing", label: "Testing research", url: "https://fangzew1.github.io/portfolio-research/testing-strategy.html", terms: ["tests", "testing", "pytest", "ci"] },
+  { id: "persistence", label: "Persistence research", url: "https://fangzew1.github.io/portfolio-research/persistence.html", terms: ["persistence", "storage", "database", "sqlite"] },
+  { id: "authentication", label: "Authentication research", url: "https://fangzew1.github.io/portfolio-research/authentication.html", terms: ["authentication", "sessions", "security", "login"] },
+  { id: "backend", label: "Backend architecture research", url: "https://fangzew1.github.io/portfolio-research/backend-architecture.html", terms: ["backend", "architecture", "flask", "nextjs"] },
   { id: "deployment", label: "Hosting research", url: "https://fangzew1.github.io/portfolio-research/hosting-infrastructure.html", terms: ["hosting", "deployment", "digitalocean", "traefik"] }
 ]);
 const DIRECT_INTENT = /\b(where|find|navigate|navigation|go to|take me|show me|which page|link to|visit|open|how do i get|looking for|read about)\b/i;
 export function recommendDestinations(question, limit = 3) {
   if (typeof question !== "string" || !DIRECT_INTENT.test(question)) return [];
-  const normalized = question.toLowerCase().replace(/[^a-z0-9 ]/g," ");
+  const normalized = " " + question.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g, " ").trim() + " ";
   const hits = DESTINATIONS.map(item => ({
     item, score: item.terms.reduce((best,term) =>
-      normalized.includes(term) ? Math.max(best,term.split(" ").length + (term === item.id ? 1 : 0)) : best,0)
+      normalized.split(" ").join(" ").includes(" " + term + " ") ? Math.max(best,term.split(" ").length + (term === item.id ? 1 : 0)) : best,0)
   })).filter(hit=>hit.score>0).sort((a,b)=>b.score-a.score);
   if (!hits.length) {
     return DESTINATIONS.filter(item=>["projects","research","contact"].includes(item.id)).slice(0,limit);
