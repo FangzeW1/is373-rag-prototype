@@ -1,7 +1,8 @@
 
 "use client";
 
-import { createElement, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createElement, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { DESTINATIONS, recommendDestinations } from "../../scripts/navigation-registry.mjs";
 import styles from "./page.module.css";
 import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
@@ -16,18 +17,9 @@ const headingTags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
 const inlineMarkdownPattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]]+\]\([^)]+\))/g;
 
 function safeMarkdownHref(href: string) {
-  if ((href.startsWith("/") && !href.startsWith("//")) || href.startsWith("#")) {
-    return href;
-  }
-
-  try {
-    const url = new URL(href);
-    return url.protocol === "http:" || url.protocol === "https:"
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
+  // A generated Markdown link is not automatically trustworthy.
+  // Navigation destinations are exclusively sourced from the approved registry.
+  return DESTINATIONS.find(destination => destination.url === href)?.url ?? null;
 }
 
 function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
@@ -150,10 +142,29 @@ function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
 const subscribeToFrame = () => () => {};
 const isEmbedded = () => window.self !== window.top;
 const serverEmbedded = () => false;
+const STORAGE_KEY = "portfolio-knowledge-explorer-v1";
+type Turn = { question: string; answer: string; evidence: RetrievedEvidence[] };
+function isTurn(value: unknown): value is Turn {
+  if (!value || typeof value !== "object") return false;
+  const turn = value as Partial<Turn>;
+  return typeof turn.question === "string" && typeof turn.answer === "string" &&
+    Array.isArray(turn.evidence) && turn.evidence.every(item =>
+      typeof item?.source === "string" && typeof item?.text === "string");
+}
+function NavigationLinks({ question }: { question: string }) {
+  const suggestions = recommendDestinations(question);
+  if (!suggestions.length) return null;
+  return <nav className={styles.destinationLinks} aria-label="Suggested portfolio destinations">
+    <strong>Suggested pages</strong>
+    {suggestions.map(destination => <a key={destination.id} href={destination.url}
+      target="_blank" rel="noopener noreferrer">{destination.label} ↗</a>)}
+    <small>Only approved destinations are offered. Links open when you choose them.</small>
+  </nav>;
+}
 
 export default function Home() {
   const embedded = useSyncExternalStore(subscribeToFrame, isEmbedded, serverEmbedded);
-  const [history, setHistory] = useState<{question: string; answer: string; evidence: RetrievedEvidence[]}[]>([]);
+  const [history, setHistory] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [lastQuestion, setLastQuestion] = useState("");
@@ -164,6 +175,38 @@ export default function Home() {
 
   const inFlight = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  // Session-scoped restoration survives static page navigation. Do not persist partial output.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    // Restore after hydration rather than synchronously updating state in an effect.
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.turns)) {
+          const turns = saved.turns.filter(isTurn).slice(-12);
+          setHistory(turns.slice(0, -1));
+          if (turns.length) {
+            const recent = turns[turns.length - 1];
+            setLastQuestion(recent.question);
+            setAnswer(recent.answer);
+            setRetrievedEvidence(recent.evidence);
+            setPhase("complete");
+          }
+        }
+      } catch { /* Storage may be unavailable in privacy contexts. */ }
+      setRestored(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    if (!restored || loading) return;
+    const turns = [...history];
+    if (phase === "complete" && lastQuestion && answer) {
+      turns.push({ question: lastQuestion, answer, evidence: retrievedEvidence });
+    }
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: turns.slice(-12) })); }
+    catch { /* No storage, in-memory behavior still works. */ }
+  }, [restored, loading, history, phase, lastQuestion, answer, retrievedEvidence]);
   const evidenceGroups = new Map<string, RetrievedEvidence[]>();
   for (const evidence of retrievedEvidence) {
     const passages = evidenceGroups.get(evidence.source) ?? [];
@@ -251,7 +294,7 @@ export default function Home() {
     "How does the knowledge explorer retrieve and stream answers?",
   ];
   return (
-    <main className={styles.shell}>
+    <main className={`${styles.shell} ${embedded ? styles.embedded : ""}`}>
       {!embedded && <header className={styles.nav}>
         <a className={styles.brand} target="_top" href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
         <a target="_top" href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
@@ -272,6 +315,7 @@ export default function Home() {
         {history.map((turn, index) => <div key={index}>
           <div className={styles.questionBubble}><span>YOU</span><p>{turn.question}</p></div>
           <section className={styles.response}><div className={styles.responseTop}>✦ KNOWLEDGE EXPLORER</div><div className={styles.markdown}>{renderMarkdown(turn.answer, `history-${index}`)}</div>
+          <NavigationLinks question={turn.question} />
           <section className={styles.evidence}><h2>Retrieved evidence</h2>{turn.evidence.map((item, i) => <details className={styles.source} key={i}><summary>Passage {item.passage ?? i + 1} · {item.source}</summary>{renderMarkdown(item.text, `history-${index}-${i}`)}<a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(item.source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a></details>)}</section></section>
         </div>)}
         {(answer || loading || error) && <>
@@ -285,6 +329,7 @@ export default function Home() {
             {answer ? renderMarkdown(answer, "answer") : <p>{loading ? "Searching project documents…" : "Ask another question to continue."}</p>}
             {loading && answer && <span className={styles.cursor} aria-hidden="true">▍</span>}
           </div>
+          {phase === "complete" && <NavigationLinks question={lastQuestion} />}
           {!!retrievedEvidence.length && <section className={styles.evidence}><h2>Retrieved evidence <small>{retrievedEvidence.length} passages</small></h2>
             {Array.from(evidenceGroups, ([source, passages]) => (
               <details className={styles.source} key={source}>
@@ -310,7 +355,7 @@ export default function Home() {
                 : <button className={styles.send} type="submit" aria-label="Ask question" disabled={!question.trim()}>↑</button>}
             </div>
           </form>
-          <p className={styles.disclaimer}>Each question is retrieved independently. Conversation history stays on this page. Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</p>
+          <p className={styles.disclaimer}>Each question is retrieved independently. Completed turns are retained in this browser tab when storage is available. Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</p>
         </div>
       </div>
     </main>

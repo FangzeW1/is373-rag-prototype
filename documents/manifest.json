@@ -41,6 +41,11 @@
       "file": "08-portfolio-research.md",
       "topic": "Portfolio research: RAG, MCP, Chat APIs, ingestion, backend, auth, persistence, testing, Docker, hosting, CI/CD and Git",
       "origin": "FangzeW1/portfolio-research/docs articles, reviewed December 9 2026"
+    },
+    {
+      "file": "09-portfolio-navigation.md",
+      "topic": "Published portfolio page purposes, approved navigation and canonical URLs",
+      "origin": "FangzeW1/portfolio-research/docs, reviewed December 9 2026"
     }
   ]
 }
