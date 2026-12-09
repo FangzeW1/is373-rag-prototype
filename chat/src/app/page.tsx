@@ -2,6 +2,7 @@
 "use client";
 
 import { createElement, useRef, useState, type ReactNode } from "react";
+import styles from "./page.module.css";
 import { consumeChatStream } from "../../scripts/chat-stream.mjs";
 
 type RetrievedEvidence = {
@@ -229,136 +230,68 @@ export default function Home() {
     }
   }
 
+  const suggestions = [
+    "How does ATLAS discover employers across industries?",
+    "How does ATLAS classify internships and verify deadlines?",
+    "What security and status rules does Bench & Bolt enforce?",
+    "How does the knowledge explorer retrieve and stream answers?",
+  ];
   return (
-    <main
-      style={{
-        maxWidth: 760,
-        margin: "24px auto",
-        padding: 24,
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      <h1>RAG Chatbot</h1>
-      <p style={{ margin: "8px 0 24px", lineHeight: 1.55 }}>A portfolio technical knowledge explorer covering the engineering decisions, architecture, deployment, testing, and limitations behind my projects.</p>
-
-      <form onSubmit={ask}>
-        <label htmlFor="question-input" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>
-          Ask a question about my projects
-        </label>
-        <p id="question-guidance" style={{ margin: "0 0 8px", fontSize: 14 }}>
-          Ask about documented engineering decisions, architecture, or testing (up to 2,000 characters).
-        </p>
-        <textarea
-          id="question-input"
-          aria-describedby="question-guidance"
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Ask about my projects…"
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          rows={4}
-          maxLength={2000}
-          style={{
-            width: "100%",
-            font: "inherit",
-            lineHeight: 1.5,
-            padding: 12,
-            border: "1px solid #888",
-            borderRadius: 8,
-            color: "#111",
-            background: "#fff",
-          }}
-        />
-
-        <button
-          type="submit"
-          aria-label="Submit question"
-          disabled={loading || !question.trim()}
-          style={{
-            marginTop: 12,
-            padding: "10px 18px",
-            borderRadius: 8,
-            background: "#245fc4",
-            color: "white",
-            cursor: loading ? "wait" : "pointer",
-            opacity: loading || !question.trim() ? 0.65 : 1,
-          }}
-        >
-          {loading ? "Generating…" : "↑"}
-        </button>
-        {loading && <button type="button" onClick={() => abortRef.current?.abort()} style={{ marginLeft: 12, padding: "10px 18px" }}>Stop generation</button>}
-      </form>
-
-      {error && (
-        <div role="alert" style={{ marginTop: 16, padding: 14, border: "1px solid #e5c98b", borderRadius: 8, background: "#fff8e8", color: "#674900" }}>
-          <strong>Demo notice</strong>
-          <p style={{ margin: "4px 0 0" }}>{error}</p>
-          {answer && <p style={{ margin: "4px 0 0" }}>Your previous response is shown below.</p>}
-        </div>
-      )}
-      {loading && <p role="status">Retrieving documents and generating a response…</p>}
-
-      <section aria-busy={loading} style={{ marginTop: 32, lineHeight: 1.6 }}>
-        <h2>{error && answer ? "Previous response" : "Response"}</h2>
-        <div className="answer-markdown" style={{ margin: "12px 0 24px" }}>
-          {answer ? renderMarkdown(answer, "answer") : <p>{loading ? "Retrieving evidence…" : "No response yet."}</p>}
-          {loading && answer && <span aria-hidden="true">▍</span>}
-        </div>
-        {Array.from(evidenceGroups, ([source, passages]) => (
-          <details
-            key={source}
-            style={{
-              marginTop: 10,
-              padding: "10px 12px",
-              border: "1px solid #d5dbe5",
-              borderRadius: 8,
-              background: "#f8faff",
-              color: "#1f2937",
-            }}
-          >
-            <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-              Source evidence · {source} · {passages.length}{" "}
-              {passages.length === 1 ? "passage" : "passages"}
-            </summary>
-            <p style={{ margin: "10px 0 6px", fontSize: 14, color: "#333" }}>
-              Retrieved passages are numbered to match answer references. References are model-generated and not independently verified.
-            </p>
-            <a
-              href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: 14,
-                color: "#1d4ed8",
-                textDecoration: "underline",
-              }}
-            >
-              Open Markdown document
-            </a>
-            {passages.map((passage, index) => (
-              <article
-                key={`${source}-${index}`}
-                style={{
-                  marginTop: 12,
-                  paddingTop: 10,
-                  borderTop: "1px solid #d5dbe5",
-                  fontSize: 13,
-                  lineHeight: 1.6,
-                }}
-              >
-                <strong>Passage {passage.passage ?? index + 1}</strong>
-                <div style={{ whiteSpace: "normal" }}>
-                  {renderMarkdown(passage.text, `${source}-${index}`)}
-                </div>
-              </article>
+    <main className={styles.shell}>
+      <header className={styles.nav}>
+        <a className={styles.brand} href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
+        <a href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
+      </header>
+      <div className={styles.content}>
+        <section className={styles.intro}>
+          <div className={styles.stars} aria-hidden="true">✦ · ✧ · ✦</div>
+          <p className={styles.eyebrow}>PORTFOLIO / DOCUMENT-GROUNDED AI</p>
+          <h1>Explore the thinking behind the work<span>.</span></h1>
+          <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>
+        </section>
+        {!answer && !loading && <section className={styles.examples} aria-label="Suggested questions">
+          <h2>START A CONVERSATION</h2>
+          <div className={styles.promptGrid}>
+            {suggestions.map(item => <button key={item} type="button" onClick={() => { setQuestion(item); document.getElementById("question-input")?.focus(); }}>{item}<span aria-hidden="true">↗</span></button>)}
+          </div>
+        </section>}
+        {(answer || loading || error) && <section className={styles.response} aria-busy={loading}>
+          <div className={styles.responseTop}><span aria-hidden="true">✦</span> KNOWLEDGE EXPLORER
+            <span className={styles.status} role="status">{loading ? answer ? "Writing response…" : "Retrieving evidence…" : error ? "Interrupted" : "Complete"}</span>
+          </div>
+          {error && <p role="alert" className={styles.notice}>{error}</p>}
+          <div className={styles.markdown}>
+            {answer ? renderMarkdown(answer, "answer") : <p>{loading ? "Searching project documents…" : "Ask another question to continue."}</p>}
+            {loading && answer && <span className={styles.cursor} aria-hidden="true">▍</span>}
+          </div>
+          {!!retrievedEvidence.length && <section className={styles.evidence}><h2>Retrieved evidence <small>{retrievedEvidence.length} passages</small></h2>
+            {Array.from(evidenceGroups, ([source, passages]) => (
+              <details className={styles.source} key={source}>
+                <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
+                <p>Passage references match retrieval order, but generated claims are not independently verified.</p>
+                <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/feature/final-rag-overhaul/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
+                {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
+                  <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, source + index)}
+                </article>)}
+              </details>
             ))}
-          </details>
-        ))}
-      </section>
+          </section>}
+        </section>}
+        <div className={styles.dock}>
+          <form className={styles.composer} onSubmit={ask}>
+            <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
+            <textarea id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
+              placeholder="Ask about a project, an engineering decision, or a trade-off…"
+              onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
+              rows={2} maxLength={2000} aria-describedby="composer-hint" />
+            <div className={styles.controls}><span id="composer-hint">{question.length}/2000 · Enter to ask · Shift+Enter for a new line</span>
+              {loading ? <button className={styles.stop} type="button" onClick={() => abortRef.current?.abort()}>■ Stop</button>
+                : <button className={styles.send} type="submit" aria-label="Ask question" disabled={!question.trim()}>↑</button>}
+            </div>
+          </form>
+          <p className={styles.disclaimer}>Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</p>
+        </div>
+      </div>
     </main>
   );
 }
