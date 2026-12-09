@@ -152,6 +152,7 @@ export default function Home() {
   const [error, setError] = useState("");
 
   const inFlight = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
   const evidenceGroups = new Map<string, RetrievedEvidence[]>();
   for (const evidence of retrievedEvidence) {
     const passages = evidenceGroups.get(evidence.source) ?? [];
@@ -163,6 +164,8 @@ export default function Home() {
     event.preventDefault();
     if (!question.trim() || inFlight.current) return;
     inFlight.current = true;
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     const previousAnswer = answer;
@@ -175,6 +178,7 @@ export default function Home() {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
       });
@@ -215,8 +219,9 @@ export default function Home() {
       console.warn("Demo request failed:", err);
       setAnswer(previousAnswer);
       setRetrievedEvidence(previousEvidence);
-      setError(failureMessage);
+      setError(controller.signal.aborted ? "Generation stopped. The incomplete response was discarded." : failureMessage);
     } finally {
+      abortRef.current = null;
       inFlight.current = false;
       setLoading(false);
     }
@@ -283,6 +288,7 @@ export default function Home() {
         >
           {loading ? "Generating…" : "↑"}
         </button>
+        {loading && <button type="button" onClick={() => abortRef.current?.abort()} style={{ marginLeft: 12, padding: "10px 18px" }}>Stop generation</button>}
       </form>
 
       {error && (
