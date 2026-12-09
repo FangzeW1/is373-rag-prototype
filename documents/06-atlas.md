@@ -14,3 +14,12 @@ Signed-out profiles remain temporary; signed-in profile edits autosave and can b
 
 ## Limitations and references
 The app runs as a single instance on a resource-constrained shared host. AI analysis may be inaccurate; verify requirements with employers. Source: [ATLAS README](https://github.com/FangzeW1/atlas/blob/main/README.md), reviewed December 9, 2026. [Live application](https://atlas.fwang-is373.lol/).
+
+## Evolution and historical scope
+The December 6 initial release used two Lever boards (Duetti and Syntax Data) and temporary profiles. The original case study and its 46-test result describe that historical release, not the expanded December 9 implementation. Current discovery supports Lever, Greenhouse and Ashby and private persistent profiles. The objective is discovery of unfamiliar employers across industries, not comprehensive aggregation of every vacancy.
+
+## Account safeguards and profile persistence
+Better Auth uses scrypt password hashes and database-backed sessions. Production cookies are Secure, HttpOnly and SameSite=Lax. Sessions expire seven days after sign-in and sign-out revokes the current session. Account writes require JSON and the configured origin. Private saved opportunity snapshots remain available even if the source posting disappears. Signed-in profile edits autosave after a debounce; versioned writes reject stale updates. Signed-out profile edits remain in page memory. Numbered SQLite migrations are applied transactionally before starting an upgraded release.
+
+## Analysis and deployment trade-offs
+The analysis API accepts a registered provider, employer and listing identifier, plus an optional career profile. It fetches source content itself and validates supporting excerpts. Analysis is on demand rather than bulk, with two concurrent analyses and ten accepted requests per minute per process. This controls cost and load on the shared host. Production uses a persistent SQLite volume and manually deployed GHCR images; GitHub Actions checks tests, types, lint, image smoke tests and security scans. Historical verification results must not be treated as current test counts.
