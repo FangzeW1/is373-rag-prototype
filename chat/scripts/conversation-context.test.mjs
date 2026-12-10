@@ -50,3 +50,14 @@ test("untrusted history is size bounded and strips malformed turns", () => {
   assert.equal(result[0].question.length, 500);
   assert.equal(result[0].answer.length, 600);
 });
+
+test("comparison reserves evidence slots for both projects when one dominates candidates", () => {
+  const result = resolveConversation("Compare it with ATLAS.", history("What is Bench & Bolt?"));
+  const candidates = [
+    ...Array.from({length: 8}, (_, n) => ({ source: "06-atlas.md", text: `ATLAS chunk ${n}` })),
+    { source: "07-bench-bolt.md", text: "Bench & Bolt workflow details" },
+  ];
+  const evidence = selectProjectEvidence(candidates, result.projects);
+  assert.equal(evidence.length, 5);
+  assert.ok(evidence.some(row => row.source === "07-bench-bolt.md"));
+});
