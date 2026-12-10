@@ -149,7 +149,7 @@ function isTurn(value: unknown): value is Turn {
   if (!value || typeof value !== "object") return false;
   const turn = value as Partial<Turn>;
   return typeof turn.question === "string" && typeof turn.answer === "string" &&
-    Array.isArray(turn.evidence) && turn.evidence.every(item =>
+    Array.isArray(turn.evidence) && turn.evidence.length > 0 && turn.evidence.every(item =>
       typeof item?.source === "string" && typeof item?.text === "string");
 }
 function NavigationLinks({ question }: { question: string }) {
@@ -171,10 +171,10 @@ function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[];
     entries.push(passage);
     grouped.set(passage.source, entries);
   }
-  return <section className={styles.evidence}><h2>Cited evidence <small>{evidence.length} {evidence.length === 1 ? "passage" : "passages"}</small></h2>
+  return <section className={styles.evidence}><h2>Retrieved evidence <small>{evidence.length} {evidence.length === 1 ? "passage" : "passages"}</small></h2>
     {Array.from(grouped, ([source, passages]) => <details className={styles.source} key={source}>
       <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
-      <p>Cited passages are evidence, not independent verification of generated claims.</p>
+      <p>These passages were supplied to the model; retrieval does not independently verify generated claims.</p>
       <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
       {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
         <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, `${keyPrefix}-${source}-${index}`)}
@@ -277,7 +277,7 @@ export default function Home() {
     setLastQuestion(submittedQuestion);
     setAnswer("");
     setQuestion("");
-    let failureMessage = "The demo could not complete your request. Please try again shortly.";
+    let failureMessage = "The Knowledge Explorer could not complete your request. Please try again shortly.";
     setError("");
     setRetrievedEvidence([]);
 
@@ -293,14 +293,14 @@ export default function Home() {
         if (response.status === 429) {
           const data = await response.json().catch(() => null);
           failureMessage = data?.error === "Hourly demo limit reached. Try again later."
-            ? "The hourly demo limit has been reached. Please try again later."
+            ? "The hourly Knowledge Explorer limit has been reached. Please try again later."
             : data?.error === "Demo is busy. Try again shortly."
-              ? "The demo is answering another question. Please try again shortly."
-              : "The demo is temporarily rate-limited. Please wait a moment before trying again.";
+              ? "The Knowledge Explorer is answering another question. Please try again shortly."
+              : "The Knowledge Explorer is temporarily rate-limited. Please wait a moment before trying again.";
         } else if (response.status === 400 || response.status === 413) {
           failureMessage = "Please enter a valid question of up to 2,000 characters.";
         } else if (response.status >= 500) {
-          failureMessage = "The demo service is temporarily unavailable. Please try again shortly.";
+          failureMessage = "The Knowledge Explorer service is temporarily unavailable. Please try again shortly.";
         }
         throw new Error("HTTP " + response.status);
       }
@@ -317,14 +317,18 @@ export default function Home() {
             .replace(/\n{3,}/g, "\n\n")
             .trim()
         );
-        const cited = new Set(Array.from(result.answer.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g), (match: RegExpMatchArray) => match[1].split(",").map(Number)).flat());
-        setRetrievedEvidence(result.evidence.filter((item: RetrievedEvidence) => item.passage !== undefined && cited.has(item.passage)));
+        const evidence = result.evidence.filter((item: RetrievedEvidence) => item.source.trim() && item.text.trim());
+        if (!evidence.length) {
+          failureMessage = "No inspectable source passages were returned. Please try again.";
+          throw new Error("Missing retrieved evidence");
+        }
+        setRetrievedEvidence(evidence);
         setPhase("complete");
       } finally {
         reader.releaseLock();
       }
     } catch (err) {
-      console.warn("Demo request failed:", err);
+      console.warn("Knowledge Explorer request failed:", err);
       setAnswer("");
       setRetrievedEvidence([]);
       setQuestion(current => current || submittedQuestion);
