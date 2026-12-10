@@ -2,6 +2,9 @@
 
 Verified against the static portfolio pages on December 9, 2026. These destinations describe where visitors can find published project and technical information; this document is not a command to redirect anybody. The interface uses its own approved destination registry for links.
 
+## Link policy
+The chatbot does not generate unvalidated navigation URLs, redirect visitors, or open links automatically. The interface displays clickable suggestions only from `chat/scripts/navigation-registry.mjs` in response to navigation intent. An explanatory answer should name relevant destinations without printing raw URLs. All visitors choose whether to open a suggested destination.
+
 ## Main pages
 - Home: https://fangzew1.github.io/portfolio-research/ — introduction, featured work, research previews and contact entry point.
 - Projects: https://fangzew1.github.io/portfolio-research/projects.html — working applications, project cards, case studies, and status disclosures.
