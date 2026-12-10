@@ -1,5 +1,8 @@
 # Testing, Development, and Project Contributions
 
+## Project ownership and evaluation scope
+This knowledge explorer is an individual IS373 RAG project. Its automated retrieval evaluation checks whether expected evidence appears among retrieved passages; that does not demonstrate that Groq's generated responses are correct. Generated-answer accuracy, project attribution, unsupported claims, and navigation suggestions require separate checks against model output and the approved destination registry.
+
 ## Historical evaluation
 
 The original TaskNest RAG prototype was manually evaluated on November 12, 2026. Five questions covered logout behavior, administrator access, narrow-screen testing, unimplemented assignment storage, and an unsupported question about paying customers. All five were recorded as passing in research/evaluation.md.

@@ -10,14 +10,25 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: is373-practical-test_default
+      traefik.http.routers.rag-api.rule: "Host(`rag.fwang-is373.lol`) && PathPrefix(`/api/`)"
+      traefik.http.routers.rag-api.priority: "100"
+      traefik.http.routers.rag-api.entrypoints: websecure
+      traefik.http.routers.rag-api.tls: "true"
+      traefik.http.routers.rag-api.tls.certresolver: letsencrypt
+      traefik.http.routers.rag-api.middlewares: rag-api-limit
+      traefik.http.routers.rag-api.service: rag-demo
       traefik.http.routers.rag-demo.rule: "Host(`rag.fwang-is373.lol`)"
+      traefik.http.routers.rag-demo.priority: "10"
       traefik.http.routers.rag-demo.entrypoints: websecure
       traefik.http.routers.rag-demo.tls: "true"
       traefik.http.routers.rag-demo.tls.certresolver: letsencrypt
-      traefik.http.routers.rag-demo.middlewares: rag-limit
-      traefik.http.middlewares.rag-limit.ratelimit.average: "6"
-      traefik.http.middlewares.rag-limit.ratelimit.period: 1m
-      traefik.http.middlewares.rag-limit.ratelimit.burst: "10"
+      traefik.http.routers.rag-demo.middlewares: rag-frontend-limit
+      traefik.http.middlewares.rag-frontend-limit.ratelimit.average: "120"
+      traefik.http.middlewares.rag-frontend-limit.ratelimit.period: 1m
+      traefik.http.middlewares.rag-frontend-limit.ratelimit.burst: "60"
+      traefik.http.middlewares.rag-api-limit.ratelimit.average: "6"
+      traefik.http.middlewares.rag-api-limit.ratelimit.period: 1m
+      traefik.http.middlewares.rag-api-limit.ratelimit.burst: "3"
       traefik.http.services.rag-demo.loadbalancer.server.port: "3000"
 networks:
   proxy:

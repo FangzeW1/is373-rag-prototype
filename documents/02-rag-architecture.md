@@ -1,5 +1,8 @@
 # RAG Architecture and Engineering Decisions
 
+## Project ownership and interface modes
+The Portfolio Technical Knowledge Explorer is Fangze Wang's individual IS373 project. It is not a team-created application. The same RAG backend serves a compact floating portfolio assistant (`?compact=1`), a full-size embedded page in the static portfolio (`?embed=portfolio`), and an independently navigable full-size standalone website. Only the floating assistant uses compact styling; both full-size modes retain the retrieval, streaming, Stop and evidence features. Completed conversations are retained in browser session storage when permitted, but previous turns are not provided to Groq as model context.
+
 ## Chatbot technology stack and purpose
 
 Next.js, React and TypeScript provide the browser interface and server API; Node.js runs Markdown ingestion and the application. Hugging Face Transformers runs Xenova/all-MiniLM-L6-v2 to create normalized 384-dimensional embeddings. Embedded LanceDB stores and searches vectors locally, without a separate database service. Groq's openai/gpt-oss-20b generates answers from retrieved passages. Docker packages the app and its vector database; Docker Compose recreates the application container on DigitalOcean. Traefik routes HTTPS using Let's Encrypt, and GitHub Actions tests, builds and publishes the image to GitHub Container Registry.
@@ -48,7 +51,7 @@ Browser interface: chat/src/app/page.tsx
 Source inventory: documents/manifest.json
 
 ## Conversation display and request scope
-The revised interface retains completed exchanges and their evidence in browser page memory. Interrupted answers are discarded and the submitted question can be retried. Each question is sent independently to the retrieval API; previous messages are not included in the model prompt. Reloading the page clears the displayed history. This is not persistent chat storage or multi-turn contextual retrieval.
+The revised interface retains completed exchanges and their evidence in browser session storage when permitted. Interrupted answers are discarded and the submitted question can be retried. Each question is sent independently to the retrieval API; previous messages are not included in the model prompt. Reloading the page can restore completed history from session storage within the same browser tab, when storage is available. This is not server-side persistent chat storage or multi-turn contextual retrieval. A visitor may explicitly clear the conversation.
 
 ## Retrieval answer to an engineering question
 To retrieve passages, the Portfolio Technical Knowledge Explorer first uses Hugging Face Transformers and the Xenova/all-MiniLM-L6-v2 embedding model to convert each user question to a normalized 384-dimensional vector. It performs local LanceDB vector nearest-neighbor search against the chunk embeddings generated during ingestion, takes up to eight candidate passages, removes duplicate source-and-text pairs, and sends up to five distinct passages as context to the Groq language model. This is semantic vector retrieval, not graph traversal or a separate search database service. Different questions can retrieve different source sections; conversational history is displayed in browser memory but not passed into the model context.

@@ -36,6 +36,9 @@ The application's concurrency and hourly request counters are stored in process 
 
 Prompt instructions and controlled source documents reduce some risks but do not eliminate prompt injection or hallucination. The application is a public educational demonstration, not a system intended to process confidential information.
 
+## Browser session limitations
+Completed conversations may be restored in the same browser tab using session storage, when allowed by the browser. This does not create an account, synchronize history between browsers, or provide server-side chat persistence. The Clear conversation control removes locally displayed completed turns. Incomplete streamed output is not stored as a completed answer.
+
 ## Evaluation limitations
 
 Historical manual checks cover only a small collection of questions. Broader evaluation should measure retrieval relevance, answer correctness, unsupported-question handling, and consistency across paraphrased questions.

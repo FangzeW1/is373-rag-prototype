@@ -38,7 +38,7 @@ The Groq request uses a 60-second timeout and a maximum generation budget of 800
 
 ## Reverse proxy rate limiting
 
-Traefik provides an additional rate-limiting layer configured for an average of six requests per minute and a burst of ten. This complements the application's own request restrictions.
+The proposed release configuration routes `/api/` separately from the public frontend. It limits the API route to an average of six requests per minute with a burst of three, while allowing an average of 120 frontend requests per minute with a burst of 60. The one-generation concurrency limit and 30 accepted generations/hour remain in-process safeguards. These proxy values must be verified against the actual production Compose file before a release; repository configuration alone does not establish what is deployed.
 
 ## Permitted information
 

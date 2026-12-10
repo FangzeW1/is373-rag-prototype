@@ -140,7 +140,8 @@ function renderMarkdown(text: string, keyPrefix: string): ReactNode[] {
 }
 
 const subscribeToFrame = () => () => {};
-const isEmbedded = () => window.self !== window.top;
+const isCompact = () => new URLSearchParams(window.location.search).get("compact") === "1";
+const isPortfolioEmbed = () => new URLSearchParams(window.location.search).get("embed") === "portfolio";
 const serverEmbedded = () => false;
 const STORAGE_KEY = "portfolio-knowledge-explorer-v1";
 type Turn = { question: string; answer: string; evidence: RetrievedEvidence[] };
@@ -162,8 +163,29 @@ function NavigationLinks({ question }: { question: string }) {
   </nav>;
 }
 
+function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[]; keyPrefix: string }) {
+  if (!evidence.length) return null;
+  const grouped = new Map<string, RetrievedEvidence[]>();
+  for (const passage of evidence) {
+    const entries = grouped.get(passage.source) ?? [];
+    entries.push(passage);
+    grouped.set(passage.source, entries);
+  }
+  return <section className={styles.evidence}><h2>Retrieved evidence <small>{evidence.length} passages</small></h2>
+    {Array.from(grouped, ([source, passages]) => <details className={styles.source} key={source}>
+      <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
+      <p>Retrieved passages are evidence, not independent verification of generated claims.</p>
+      <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
+      {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
+        <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, `${keyPrefix}-${source}-${index}`)}
+      </article>)}
+    </details>)}
+  </section>;
+}
+
 export default function Home() {
-  const embedded = useSyncExternalStore(subscribeToFrame, isEmbedded, serverEmbedded);
+  const compact = useSyncExternalStore(subscribeToFrame, isCompact, serverEmbedded);
+  const portfolioEmbed = useSyncExternalStore(subscribeToFrame, isPortfolioEmbed, serverEmbedded);
   const [history, setHistory] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -207,13 +229,6 @@ export default function Home() {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: turns.slice(-12) })); }
     catch { /* No storage, in-memory behavior still works. */ }
   }, [restored, loading, history, phase, lastQuestion, answer, retrievedEvidence]);
-  const evidenceGroups = new Map<string, RetrievedEvidence[]>();
-  for (const evidence of retrievedEvidence) {
-    const passages = evidenceGroups.get(evidence.source) ?? [];
-    passages.push(evidence);
-    evidenceGroups.set(evidence.source, passages);
-  }
-
   async function ask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!question.trim() || inFlight.current) return;
@@ -224,7 +239,7 @@ export default function Home() {
     setLoading(true);
     setPhase("retrieving");
     const submittedQuestion = question.trim();
-    if (phase === "complete" && answer) setHistory(items => [...items, { question: lastQuestion, answer, evidence: retrievedEvidence }]);
+    if (phase === "complete" && lastQuestion && answer) setHistory(items => [...items, { question: lastQuestion, answer, evidence: retrievedEvidence }]);
     setLastQuestion(submittedQuestion);
     setAnswer("");
     setQuestion("");
@@ -287,6 +302,18 @@ export default function Home() {
     }
   }
 
+  function clearConversation() {
+    if (inFlight.current) return;
+    setHistory([]);
+    setLastQuestion("");
+    setAnswer("");
+    setRetrievedEvidence([]);
+    setPhase("idle");
+    setError("");
+    setQuestion("");
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: [] })); } catch { /* Storage may be unavailable. */ }
+  }
+
   const suggestions = [
     "How does ATLAS discover employers across industries?",
     "How does ATLAS classify internships and verify deadlines?",
@@ -294,8 +321,8 @@ export default function Home() {
     "How does the knowledge explorer retrieve and stream answers?",
   ];
   return (
-    <main className={`${styles.shell} ${embedded ? styles.embedded : ""}`}>
-      {!embedded && <header className={styles.nav}>
+    <main className={`${styles.shell} ${compact ? styles.embedded : ""} ${portfolioEmbed ? styles.portfolioEmbed : ""}`}>
+      {!compact && !portfolioEmbed && <header className={styles.nav}>
         <a className={styles.brand} target="_top" href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
         <a target="_top" href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
       </header>}
@@ -306,7 +333,7 @@ export default function Home() {
           <h1>Explore the thinking behind the work<span>.</span></h1>
           <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>
         </section>
-        {!answer && !loading && <section className={styles.examples} aria-label="Suggested questions">
+        {!answer && !loading && history.length === 0 && <section className={styles.examples} aria-label="Suggested questions">
           <h2>START A CONVERSATION</h2>
           <div className={styles.promptGrid}>
             {suggestions.map(item => <button key={item} type="button" onClick={() => { setQuestion(item); document.getElementById("question-input")?.focus(); }}>{item}<span aria-hidden="true">↗</span></button>)}
@@ -316,7 +343,7 @@ export default function Home() {
           <div className={styles.questionBubble}><span>YOU</span><p>{turn.question}</p></div>
           <section className={styles.response}><div className={styles.responseTop}>✦ KNOWLEDGE EXPLORER</div><div className={styles.markdown}>{renderMarkdown(turn.answer, `history-${index}`)}</div>
           <NavigationLinks question={turn.question} />
-          <section className={styles.evidence}><h2>Retrieved evidence</h2>{turn.evidence.map((item, i) => <details className={styles.source} key={i}><summary>Passage {item.passage ?? i + 1} · {item.source}</summary>{renderMarkdown(item.text, `history-${index}-${i}`)}<a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(item.source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a></details>)}</section></section>
+          <EvidencePanel evidence={turn.evidence} keyPrefix={`history-${index}`} /></section>
         </div>)}
         {(answer || loading || error) && <>
           {lastQuestion && <div className={styles.questionBubble}><span>YOU</span><p>{lastQuestion}</p></div>}
@@ -330,20 +357,10 @@ export default function Home() {
             {loading && answer && <span className={styles.cursor} aria-hidden="true">▍</span>}
           </div>
           {phase === "complete" && <NavigationLinks question={lastQuestion} />}
-          {!!retrievedEvidence.length && <section className={styles.evidence}><h2>Retrieved evidence <small>{retrievedEvidence.length} passages</small></h2>
-            {Array.from(evidenceGroups, ([source, passages]) => (
-              <details className={styles.source} key={source}>
-                <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
-                <p>Passage references match retrieval order, but generated claims are not independently verified.</p>
-                <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
-                {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
-                  <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, source + index)}
-                </article>)}
-              </details>
-            ))}
-          </section>}
+          <EvidencePanel evidence={retrievedEvidence} keyPrefix="answer" />
         </section></>}
         <div className={styles.dock}>
+          <div className={styles.conversationActions}><button type="button" onClick={clearConversation} disabled={loading || (!history.length && !answer && !lastQuestion)} aria-label="Clear completed conversation">Clear conversation</button></div>
           <form className={styles.composer} onSubmit={ask}>
             <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
             <textarea id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
