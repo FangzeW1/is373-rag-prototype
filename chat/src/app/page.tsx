@@ -198,6 +198,8 @@ export default function Home() {
   const inFlight = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const conversationRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const questionRef = useRef<HTMLTextAreaElement | null>(null);
   // Session-scoped restoration survives static page navigation. Do not persist partial output.
   const [restored, setRestored] = useState(false);
   useEffect(() => {
@@ -236,15 +238,16 @@ export default function Home() {
     if (!portfolioEmbed || window.parent === window) return;
     let lastHeight = 0;
     const notify = () => {
-      const height = Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+      const content = contentRef.current;
+      if (!content) return;
+      const height = Math.ceil(content.getBoundingClientRect().height);
       if (height !== lastHeight && height > 0) {
         lastHeight = height;
         window.parent.postMessage({ type: "portfolio-rag-height", height }, "https://fangzew1.github.io");
       }
     };
     const observer = new ResizeObserver(notify);
-    observer.observe(document.body);
-    observer.observe(document.documentElement);
+    if (contentRef.current) observer.observe(contentRef.current);
     notify();
     return () => observer.disconnect();
   }, [portfolioEmbed]);
@@ -341,33 +344,30 @@ export default function Home() {
     setError("");
     setQuestion("");
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: [] })); } catch { /* Storage may be unavailable. */ }
+    if (portfolioEmbed) {
+      window.parent.postMessage({ type: "portfolio-rag-reset-scroll" }, "https://fangzew1.github.io");
+      questionRef.current?.focus({ preventScroll: true });
+    }
   }
 
-  const technicalSuggestions = [
-    "How does ATLAS discover employers across industries?",
-    "How does ATLAS classify internships and verify deadlines?",
-    "What security and status rules does Bench & Bolt enforce?",
-    "How does the knowledge explorer retrieve and stream answers?",
-  ];
-  const compactSuggestions = [
+  const suggestions = [
     "What projects has Fangze worked on?",
     "What are Fangze's technical skills and interests?",
     "What makes ATLAS different from other job platforms?",
     "What is Bench & Bolt, and what did Fangze contribute?",
   ];
-  const suggestions = compact ? compactSuggestions : technicalSuggestions;
   return (
     <main className={`${styles.shell} ${compact ? styles.embedded : ""} ${portfolioEmbed ? styles.portfolioEmbed : ""}`}>
       {!compact && !portfolioEmbed && <header className={styles.nav}>
         <a className={styles.brand} target="_top" href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
         <a target="_top" href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
       </header>}
-      <div className={styles.content}>
+      <div className={styles.content} ref={contentRef}>
         <section className={styles.intro}>
-          <div className={styles.stars} aria-hidden="true">✦ · ✧ · ✦</div>
-          <p className={styles.eyebrow}>PORTFOLIO / DOCUMENT-GROUNDED AI</p>
-          <h1>Explore the thinking behind the work<span>.</span></h1>
-          <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>
+          {!compact && <div className={styles.stars} aria-hidden="true">✦ · ✧ · ✦</div>}
+          {!compact && <p className={styles.eyebrow}>PORTFOLIO / DOCUMENT-GROUNDED AI</p>}
+          {!compact && <h1>Explore the thinking behind the work<span>.</span></h1>}
+          {compact ? <p>Ask me about Fangze and his projects.</p> : <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>}
         </section>
         <div className={styles.conversation} ref={conversationRef}>
         {!answer && !loading && history.length === 0 && <section className={styles.examples} aria-label="Suggested questions">
@@ -401,7 +401,7 @@ export default function Home() {
           <div className={styles.conversationActions}><button type="button" onClick={clearConversation} disabled={loading || (!history.length && !answer && !lastQuestion)} aria-label="Clear completed conversation">Clear conversation</button></div>
           <form className={styles.composer} onSubmit={ask}>
             <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
-            <textarea id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
+            <textarea ref={questionRef} id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
               placeholder="Ask me about my projects, research, or the technologies I use…"
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
               rows={2} maxLength={2000} aria-describedby="composer-hint" />

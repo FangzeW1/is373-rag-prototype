@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+const route = readFileSync(new URL("../src/app/api/chat/route.ts", import.meta.url), "utf8");
+const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/app/page.module.css", import.meta.url), "utf8");
+const globalCss = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+
+test("GPT-OSS requests use supported low reasoning and completion-token budget", () => {
+  assert.match(route, /model: "openai\/gpt-oss-20b"/);
+  assert.match(route, /reasoning_effort: "low"/);
+  assert.match(route, /max_completion_tokens: presentationMode === "compact" \? 1400 : 2400/);
+  assert.doesNotMatch(route, /max_tokens:/);
+});
+test("non-stop model endings remain rejected with diagnostic finish reasons", () => {
+  assert.match(route, /finishReason && finishReason !== "stop"/);
+  assert.match(route, /Groq completion ended unexpectedly/);
+  assert.match(route, /finishReason, model:/);
+  assert.match(route, /modelFinished, providerDone/);
+});
+test("compact system instruction is conversational, brief and grounded", () => {
+  assert.match(route, /Aim for 40–80 words/);
+  assert.match(route, /Refer to him as Fangze/);
+  assert.match(route, /Only reference passage numbers supplied in the context/);
+});
+test("both chat presentations use the same four prompts", () => {
+  const questions = [
+    "What projects has Fangze worked on?",
+    "What are Fangze's technical skills and interests?",
+    "What makes ATLAS different from other job platforms?",
+    "What is Bench & Bolt, and what did Fangze contribute?",
+  ];
+  for (const question of questions) assert.ok(page.includes(question));
+  assert.match(page, /const suggestions = \[/);
+  assert.doesNotMatch(page, /technicalSuggestions|compactSuggestions/);
+});
+test("iframe reports intrinsic content height and never viewport scrollHeight", () => {
+  assert.match(page, /content\.getBoundingClientRect\(\)\.height/);
+  assert.match(page, /observer\.observe\(contentRef\.current\)/);
+  assert.doesNotMatch(page, /document\.documentElement\.scrollHeight|document\.body\.scrollHeight/);
+  assert.match(page, /portfolio-rag-reset-scroll/);
+  assert.match(page, /https:\/\/fangzew1\.github\.io/);
+  assert.match(css, /\.portfolioEmbed \.content \{height:auto;min-height:0;\}/);
+  assert.match(globalCss, /body:has\(\.portfolioEmbed\)/);
+});
+test("floating chat has condensed intro and a single scrolling conversation", () => {
+  assert.match(page, /compact \? <p>Ask me about Fangze and his projects\.<\/p>/);
+  assert.match(css, /\.embedded \.conversation \{flex:1 1 auto;min-height:0;overflow-y:auto/);
+  assert.match(css, /\.embedded \.dock \{flex:0 0 auto;position:static/);
+});

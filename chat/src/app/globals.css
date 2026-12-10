@@ -6,3 +6,6 @@ body { font-family:Inter,Arial,sans-serif; }
 button,textarea { font:inherit; }
 button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #a05236;outline-offset:3px; }
 a { color:inherit; }
+
+/* Avoid a viewport-height floor in the resizing iframe; it prevents shrinking. */
+html:has(.portfolioEmbed),body:has(.portfolioEmbed) {min-height:0;height:auto;}
