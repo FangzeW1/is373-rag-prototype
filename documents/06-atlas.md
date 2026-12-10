@@ -4,7 +4,7 @@
 ATLAS is Fangze Wang's **individual IS218 creative project**, not an IS218 group assignment. The project owner designed and built the ATLAS application. Do not attribute its design, features, profile persistence or job discovery to unnamed teammates or a project team.
 
 ## Purpose and discovery
-ATLAS helps people discover employers they did not know to search for, across industries rather than only technology companies. It discovers opportunities from registered employer-hosted Lever, Greenhouse and Ashby job boards across industries. It helps visitors find unfamiliar employers and potentially overlooked internships or jobs; this is its central purpose. Visitors can filter by industry, role keywords, location, employment type and workplace type. Coverage is limited to registered employers and is not exhaustive.
+ATLAS helps visitors discover unfamiliar employers and overlooked internships or jobs across industries, not only technology. It imports opportunities from registered employer-hosted Lever, Greenhouse and Ashby boards. Visitors can filter by industry, role keywords, location, employment type and workplace type. Coverage is limited to registered employers and is not exhaustive.
 
 ## Architecture
 Next.js and TypeScript implement the interface and server APIs. Groq performs on-demand career relevance analysis. Better Auth manages accounts and sessions; SQLite stores private saved opportunities and signed-in career profiles. Docker packages the application, GitHub Actions verifies and publishes images to GHCR, and DigitalOcean and Traefik provide hosting and HTTPS.
