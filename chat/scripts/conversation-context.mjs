@@ -60,10 +60,19 @@ export function selectProjectEvidence(candidates, projects, max = 5) {
   if (!projects.length) return unique.slice(0, max);
   const primarySources = new Set(projects.map(project => project.source));
   const otherProjectSources = new Set(PROJECTS.map(project => project.source).filter(source => !primarySources.has(source)));
-  const primary = unique.filter(candidate => primarySources.has(String(candidate.source)));
-  // Prioritize the project's own documentation; generic overview passages may fill
-  // gaps only if the specific project does not have enough evidence.
-  const supplemental = unique.filter(candidate => !primarySources.has(String(candidate.source)) &&
-    !otherProjectSources.has(String(candidate.source)));
-  return [...primary, ...supplemental].slice(0, max);
+  // Comparisons must include both projects instead of allowing the first one's
+  // chunks to fill all five slots. Preserve retrieval order within each source.
+  const queues = projects.map(project => unique.filter(candidate => String(candidate.source) === project.source));
+  const selected = [];
+  while (selected.length < max && queues.some(queue => queue.length)) {
+    for (const queue of queues) {
+      if (selected.length >= max) break;
+      const item = queue.shift();
+      if (item) selected.push(item);
+    }
+  }
+  if (selected.length) return selected;
+  // Fail softly if a project document has not yet been ingested; never substitute
+  // chunks from a different dedicated project document.
+  return unique.filter(candidate => !otherProjectSources.has(String(candidate.source))).slice(0, max);
 }
