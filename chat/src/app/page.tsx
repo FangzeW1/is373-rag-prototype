@@ -195,7 +195,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState<"idle" | "retrieving" | "generating" | "complete" | "stopped" | "error">("idle");
   const [error, setError] = useState("");
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+
 
   const inFlight = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -316,11 +316,6 @@ export default function Home() {
     try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
   }
 
-  useEffect(() => {
-    if (!loading) return;
-    scrollEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
-  }, [loading, answer]);
-
   const suggestions = [
     "How does ATLAS discover employers across industries?",
     "How does ATLAS classify internships and verify deadlines?",
@@ -366,7 +361,6 @@ export default function Home() {
           {phase === "complete" && <NavigationLinks question={lastQuestion} />}
           <EvidencePanel evidence={retrievedEvidence} keyPrefix="answer" />
         </section></>}
-        <div ref={scrollEndRef} aria-hidden="true" />
         <div className={styles.dock}>
           <div className={styles.conversationActions}><button type="button" onClick={clearConversation} disabled={loading || (!history.length && !answer && !lastQuestion)} aria-label="Clear completed conversation">Clear conversation</button></div>
           <form className={styles.composer} onSubmit={ask}>
