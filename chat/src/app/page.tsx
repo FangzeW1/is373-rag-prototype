@@ -164,7 +164,7 @@ function NavigationLinks({ question }: { question: string }) {
 }
 
 function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[]; keyPrefix: string }) {
-    if (!evidence.length) return null;
+  if (!evidence.length) return null;
     const grouped = new Map<string, RetrievedEvidence[]>();
     for (const passage of evidence) {
       const entries = grouped.get(passage.source) ?? [];
@@ -181,8 +181,7 @@ function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[];
         </article>)}
       </details>)}
     </section>;
-  }
-
+}
 
 export default function Home() {
   const compact = useSyncExternalStore(subscribeToFrame, isCompact, serverEmbedded);
@@ -195,7 +194,6 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState<"idle" | "retrieving" | "generating" | "complete" | "stopped" | "error">("idle");
   const [error, setError] = useState("");
-
 
   const inFlight = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
