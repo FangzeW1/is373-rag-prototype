@@ -97,14 +97,14 @@ export async function POST(request: NextRequest) {
         const others = rows.filter(row => !known.some(item => String(item.id) === String(row.id)));
         const terms = conversation.retrievalQuery.toLowerCase().match(/[a-z]{4,}/g) ?? [];
         others.sort((a, b) => {
-          const score = row => terms.reduce((n, term) => n + (String(row.text).toLowerCase().includes(term) ? 1 : 0), 0);
+          const score = (row: { text: unknown }) => terms.reduce((n: number, term: string) => n + (String(row.text).toLowerCase().includes(term) ? 1 : 0), 0);
           return score(b) - score(a);
         });
         targeted.push(...known, ...others.slice(0, 3));
       }
       evidenceCandidates = [...targeted, ...candidates];
     }
-    const matches = selectProjectEvidence(evidenceCandidates, conversation.projects);
+    const matches: Array<{ id: unknown; source: unknown; text: unknown }> = selectProjectEvidence(evidenceCandidates, conversation.projects);
 
     const context = matches
       .map(
