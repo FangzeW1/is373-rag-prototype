@@ -10,7 +10,7 @@ The portfolio is a static website built with HTML, CSS, and JavaScript and hoste
 
 ## Portfolio Technical Knowledge Explorer
 
-The knowledge explorer is a retrieval-augmented generation (RAG) application that answers technical questions using project-owned documentation. It is maintained in the separate FangzeW1/is373-rag-prototype repository and hosted on DigitalOcean. The portfolio embeds its interface.
+The knowledge explorer is Fangze Wang's individual IS373 project, not a group assignment. The knowledge explorer is a retrieval-augmented generation (RAG) application that answers technical questions using project-owned documentation. It is maintained in the separate FangzeW1/is373-rag-prototype repository and hosted on DigitalOcean. The portfolio embeds its interface.
 
 The explorer prefers paragraph and sentence boundaries when chunking documents, with word-boundary fallback for longer passages. Retrieved evidence is grouped into expandable panels by source document, with a passage count, numbered passages, basic Markdown formatting, and one link to the full document per source.
 
@@ -20,7 +20,7 @@ The portfolio and RAG application have separate deployment environments. GitHub 
 
 ## Featured applications
 
-ATLAS discovers employer-hosted opportunities across industries and provides optional evidence-grounded AI career analysis. Bench & Bolt is a team-built staff repair inquiry application with persistent SQLite storage and controlled status transitions. See 06-atlas.md and 07-bench-bolt.md for current project-specific details.
+ATLAS is Fangze Wang's individual IS218 creative project; it discovers employer-hosted opportunities across industries and provides optional evidence-grounded AI career analysis. Bench & Bolt is a team-built staff repair inquiry application with persistent SQLite storage and controlled status transitions. See 06-atlas.md and 07-bench-bolt.md for current project-specific details.
 
 ## Calculator deployment
 
