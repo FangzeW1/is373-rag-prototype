@@ -117,3 +117,16 @@
 .embedded .dock {padding-bottom:12px;}
 @media(max-width:640px) { .portfolioEmbed .content {width:calc(100% - 28px);padding-top:16px;} .response {padding:16px;} }
 @media(max-height:640px) { .embedded .intro p:last-child {font-size:11px;} .embedded .disclaimer {font-size:9px;} }
+
+/* Floating iframe: only the conversation scrolls; the composer remains fixed. */
+.embedded {display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;}
+.embedded .content {display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding-bottom:0;}
+.embedded .intro {flex:0 0 auto;}
+.conversation {min-width:0;}
+.embedded .conversation {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:3px;}
+.embedded .dock {flex:0 0 auto;position:static;margin:0;padding:8px 0 10px;}
+.embedded .examples + .dock {position:static;}
+.embedded .disclaimer {margin-top:5px;}
+/* Embedded full page grows with content; the parent document owns scrolling. */
+.portfolioEmbed {min-height:0;}
+.portfolioEmbed .dock {position:static;}

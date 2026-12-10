@@ -39,6 +39,10 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Invalid JSON." }, { status: 400 });
   }
   const question = body?.question;
+  const presentationMode = body?.presentationMode ?? "standalone";
+  if (!["compact", "portfolio", "standalone"].includes(presentationMode)) {
+    return Response.json({ error: "Invalid presentation mode." }, { status: 400 });
+  }
 
   if (
     typeof question !== "string" ||
@@ -94,14 +98,17 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           model: "openai/gpt-oss-20b",
           stream: true,
-          max_tokens: 800,
+          max_tokens: presentationMode === "compact" ? 380 : 800,
           messages: [
             {
               role: "system",
               content:
                 "You are the Portfolio Technical Knowledge Explorer, a document-grounded technical assistant. " +
+                (presentationMode === "compact"
+                  ? "You are speaking to a visitor in a small floating portfolio assistant. Sound friendly, natural, and direct, as in a short conversation. Typically answer in 50–100 words. Start with the answer, not a heading. Expand only if the question genuinely requires it. Cite relevant passages without losing the conversational flow. "
+                  : "Use a warm, conversational, professional voice. Give enough technical depth to answer the question when appropriate, while avoiding stiff templates or unnecessary preambles. ") +
                 "Explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
-                "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use concise paragraphs or short Markdown bullets only; never use tables. Avoid repeating facts or adding a redundant summary. Aim for 100–200 words for broad questions and fewer for simple questions. Do not imply separate services unless the evidence establishes them. " +
+                "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use concise paragraphs or short Markdown bullets only; never use tables. Avoid repeating facts or adding a redundant summary. In full-size modes, aim for 100–200 words for broad questions and fewer for simple questions; in compact mode follow the shorter instruction above. Do not imply separate services unless the evidence establishes them. " +
                 "Distinguish implemented features, historical results, and proposed improvements. " +
                 "Project ownership is not interchangeable: ATLAS is an individual IS218 creative project, Bench & Bolt is an IS218 group project, and the knowledge explorer is an individual IS373 project. Attribute specific contributions only when evidence explicitly supports them. Do not invent collaborators or say that a team maintains an individual project. " +
                 "When asked about ATLAS employer discovery, explain registered employer-hosted Lever, Greenhouse and Ashby boards across industries. The optional private saved career profile is separate from opportunity discovery; do not mention profiles unless the user asks about personalization or profile storage. " +
