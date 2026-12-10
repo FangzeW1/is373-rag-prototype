@@ -1,13 +1,19 @@
 # ATLAS — Opportunity Discovery and Analysis
 
+## Ownership and purpose
+ATLAS is Fangze Wang's **individual IS218 creative project**, not an IS218 group assignment. The project owner designed and built the ATLAS application. Do not attribute its design, features, profile persistence or job discovery to unnamed teammates or a project team.
+
 ## Purpose and discovery
-ATLAS helps people discover employers they did not know to search for, across industries rather than only technology companies. It retrieves public employer-hosted recruitment boards from Lever, Greenhouse and Ashby. Visitors can filter by industry, role keywords, location, employment type and workplace type. Coverage is limited to registered employers and is not exhaustive.
+ATLAS helps people discover employers they did not know to search for, across industries rather than only technology companies. It discovers opportunities from registered employer-hosted Lever, Greenhouse and Ashby job boards across industries. It helps visitors find unfamiliar employers and potentially overlooked internships or jobs; this is its central purpose. Visitors can filter by industry, role keywords, location, employment type and workplace type. Coverage is limited to registered employers and is not exhaustive.
 
 ## Architecture
 Next.js and TypeScript implement the interface and server APIs. Groq performs on-demand career relevance analysis. Better Auth manages accounts and sessions; SQLite stores private saved opportunities and signed-in career profiles. Docker packages the application, GitHub Actions verifies and publishes images to GHCR, and DigitalOcean and Traefik provide hosting and HTTPS.
 
 ## Evidence and analysis
 The analysis endpoint retrieves a current listing from its registered provider rather than accepting a caller-supplied description. AI analysis is separated from deterministic deadline evidence and application-page availability checks. Availability evidence does not guarantee that an employer is still hiring. Missing or uncertain metadata should not be represented as confirmed.
+
+## Employer discovery versus optional career profiles
+Employer discovery is independent of career-profile persistence. The discovery catalogue comes from registered employer boards, not users' private profiles. A signed-in visitor may separately save a personal career profile to personalize an explicitly requested relevance analysis. That optional feature does not provide the employer data, curate the listings or imply any collaborating development team. Never describe career-profile saving as the mechanism by which ATLAS discovers employers.
 
 ## Privacy and persistence
 Signed-out profiles remain temporary; signed-in profile edits autosave and can be deleted. Profile details are sent to Groq only on explicit analysis requests. Saved listings are private snapshots and may become stale. SQLite is stored on a persistent private volume. Email ownership verification and password recovery are not implemented.
