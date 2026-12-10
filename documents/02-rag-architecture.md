@@ -1,7 +1,7 @@
 # RAG Architecture and Engineering Decisions
 
 ## Project ownership and interface modes
-The Portfolio Technical Knowledge Explorer is Fangze Wang's individual IS373 project. It is not a team-created application. The same RAG backend serves a compact floating portfolio assistant (`?compact=1`), a full-size embedded page in the static portfolio (`?embed=portfolio`), and an independently navigable full-size standalone website. Only the floating assistant uses compact styling; both full-size modes retain the retrieval, streaming, Stop and evidence features. Completed conversations are retained in browser session storage when permitted, but previous turns are not provided to Groq as model context.
+The Portfolio Technical Knowledge Explorer is Fangze Wang's individual IS373 project. It is not a team-created application. The same RAG backend serves a compact floating portfolio assistant (`?compact=1`), a full-size embedded page in the static portfolio (`?embed=portfolio`), and an independently navigable full-size standalone website. Only the floating assistant uses compact styling; both full-size modes retain the retrieval, streaming, Stop and evidence features. Completed conversations are retained in browser session storage when permitted, and the client sends up to five bounded, completed previous exchanges as conversation context.
 
 ## Chatbot technology stack and purpose
 
@@ -33,7 +33,7 @@ Each LanceDB row contains a chunk identifier, source filename, original chunk te
 
 ## Question processing
 
-The Next.js API route embeds the user's question and searches LanceDB for up to eight nearest candidates and selects up to five distinct passages. Retrieved passages are formatted with their source filenames and included in the generation request.
+The Next.js API route deterministically resolves project references using up to five bounded prior completed exchanges, embeds the project-qualified question and searches LanceDB for up to eight nearest candidates. For identified projects, it additionally selects relevant chunks from their own documentation and excludes other projects' dedicated documents; up to five distinct passages form the evidence. No extra LLM resolution call is needed. Retrieved passages are formatted with their source filenames and included in the generation request.
 
 ## Answer generation
 
@@ -51,7 +51,7 @@ Browser interface: chat/src/app/page.tsx
 Source inventory: documents/manifest.json
 
 ## Conversation display and request scope
-The revised interface retains completed exchanges and their evidence in browser session storage when permitted. Interrupted answers are discarded and the submitted question can be retried. Each question is sent independently to the retrieval API; previous messages are not included in the model prompt. Reloading the page can restore completed history from session storage within the same browser tab, when storage is available. This is not server-side persistent chat storage or multi-turn contextual retrieval. A visitor may explicitly clear the conversation.
+The revised interface retains completed exchanges and their evidence in browser session storage when permitted. Interrupted answers are discarded and the submitted question can be retried. Each question includes up to five bounded previous completed exchanges for referent resolution. Previous chat turns are context, never documentary evidence; facts still require current retrieved sources. Reloading the page can restore completed history from session storage within the same browser tab, when storage is available. This is not server-side persistent chat storage; it supports lightweight multi-turn contextual retrieval. A visitor may explicitly clear the conversation.
 
 ## Retrieval answer to an engineering question
-To retrieve passages, the Portfolio Technical Knowledge Explorer first uses Hugging Face Transformers and the Xenova/all-MiniLM-L6-v2 embedding model to convert each user question to a normalized 384-dimensional vector. It performs local LanceDB vector nearest-neighbor search against the chunk embeddings generated during ingestion, takes up to eight candidate passages, removes duplicate source-and-text pairs, and sends up to five distinct passages as context to the Groq language model. This is semantic vector retrieval, not graph traversal or a separate search database service. Different questions can retrieve different source sections; conversational history is displayed in browser memory but not passed into the model context.
+To retrieve passages, the Portfolio Technical Knowledge Explorer first uses Hugging Face Transformers and the Xenova/all-MiniLM-L6-v2 embedding model to convert each user question to a normalized 384-dimensional vector. It performs local LanceDB vector nearest-neighbor search against the chunk embeddings generated during ingestion, takes up to eight candidate passages, removes duplicate source-and-text pairs, and sends up to five distinct passages as context to the Groq language model. This is semantic vector retrieval, not graph traversal or a separate search database service. Different questions can retrieve different source sections; the last five completed browser turns are passed as bounded referent context, not as source evidence.
