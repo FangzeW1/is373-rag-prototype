@@ -197,6 +197,7 @@ export default function Home() {
 
   const inFlight = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  const conversationRef = useRef<HTMLDivElement | null>(null);
   // Session-scoped restoration survives static page navigation. Do not persist partial output.
   const [restored, setRestored] = useState(false);
   useEffect(() => {
@@ -229,6 +230,34 @@ export default function Home() {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: turns.slice(-12) })); }
     catch { /* No storage, in-memory behavior still works. */ }
   }, [restored, loading, history, phase, lastQuestion, answer, retrievedEvidence]);
+  // Only the full-size portfolio embed reports its natural document height.
+  // The parent verifies origin, source window and message shape.
+  useEffect(() => {
+    if (!portfolioEmbed || window.parent === window) return;
+    let lastHeight = 0;
+    const notify = () => {
+      const height = Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+      if (height !== lastHeight && height > 0) {
+        lastHeight = height;
+        window.parent.postMessage({ type: "portfolio-rag-height", height }, "https://fangzew1.github.io");
+      }
+    };
+    const observer = new ResizeObserver(notify);
+    observer.observe(document.body);
+    observer.observe(document.documentElement);
+    notify();
+    return () => observer.disconnect();
+  }, [portfolioEmbed]);
+
+  useEffect(() => {
+    if (!compact) return;
+    const frame = window.requestAnimationFrame(() => {
+      const area = conversationRef.current;
+      if (area) area.scrollTop = area.scrollHeight;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [compact, history, answer, loading, retrievedEvidence]);
+
   async function ask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!question.trim() || inFlight.current) return;
@@ -252,7 +281,7 @@ export default function Home() {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: submittedQuestion }),
+        body: JSON.stringify({ question: submittedQuestion, presentationMode: compact ? "compact" : portfolioEmbed ? "portfolio" : "standalone" }),
       });
 
       if (!response.ok) {
@@ -314,12 +343,19 @@ export default function Home() {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: [] })); } catch { /* Storage may be unavailable. */ }
   }
 
-  const suggestions = [
+  const technicalSuggestions = [
     "How does ATLAS discover employers across industries?",
     "How does ATLAS classify internships and verify deadlines?",
     "What security and status rules does Bench & Bolt enforce?",
     "How does the knowledge explorer retrieve and stream answers?",
   ];
+  const compactSuggestions = [
+    "What projects has Fangze worked on?",
+    "What are Fangze's technical skills and interests?",
+    "What makes ATLAS different from other job platforms?",
+    "What is Bench & Bolt, and what did Fangze contribute?",
+  ];
+  const suggestions = compact ? compactSuggestions : technicalSuggestions;
   return (
     <main className={`${styles.shell} ${compact ? styles.embedded : ""} ${portfolioEmbed ? styles.portfolioEmbed : ""}`}>
       {!compact && !portfolioEmbed && <header className={styles.nav}>
@@ -333,6 +369,7 @@ export default function Home() {
           <h1>Explore the thinking behind the work<span>.</span></h1>
           <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>
         </section>
+        <div className={styles.conversation} ref={conversationRef}>
         {!answer && !loading && history.length === 0 && <section className={styles.examples} aria-label="Suggested questions">
           <h2>START A CONVERSATION</h2>
           <div className={styles.promptGrid}>
@@ -359,6 +396,7 @@ export default function Home() {
           {phase === "complete" && <NavigationLinks question={lastQuestion} />}
           <EvidencePanel evidence={retrievedEvidence} keyPrefix="answer" />
         </section></>}
+        </div>
         <div className={styles.dock}>
           <div className={styles.conversationActions}><button type="button" onClick={clearConversation} disabled={loading || (!history.length && !answer && !lastQuestion)} aria-label="Clear completed conversation">Clear conversation</button></div>
           <form className={styles.composer} onSubmit={ask}>
