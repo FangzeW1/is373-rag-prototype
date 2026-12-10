@@ -48,3 +48,12 @@ test("floating chat has condensed intro and a single scrolling conversation", ()
   assert.match(css, /\.embedded \.conversation \{flex:1 1 auto;min-height:0;overflow-y:auto/);
   assert.match(css, /\.embedded \.dock \{flex:0 0 auto;position:static/);
 });
+
+test("completed answers retain inspectable retrieval regardless of citation formatting", () => {
+  assert.match(page, /setRetrievedEvidence\(evidence\)/);
+  assert.match(page, /if \(!evidence.length\) \{/);
+  assert.match(page, /throw new Error\("Missing retrieved evidence"\)/);
+  assert.match(page, /turn.evidence.length > 0/);
+  assert.doesNotMatch(page, /cited.has\(item.passage\)/);
+  assert.doesNotMatch(page, /"The demo|"The hourly demo/);
+});
