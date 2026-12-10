@@ -165,22 +165,22 @@ function NavigationLinks({ question }: { question: string }) {
 
 function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[]; keyPrefix: string }) {
   if (!evidence.length) return null;
-    const grouped = new Map<string, RetrievedEvidence[]>();
-    for (const passage of evidence) {
-      const entries = grouped.get(passage.source) ?? [];
-      entries.push(passage);
-      grouped.set(passage.source, entries);
-    }
-    return <section className={styles.evidence}><h2>Retrieved evidence <small>{evidence.length} passages</small></h2>
-      {Array.from(grouped, ([source, passages]) => <details className={styles.source} key={source}>
-        <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
-        <p>Retrieved passages are evidence, not independent verification of generated claims.</p>
-        <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
-        {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
-          <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, `${keyPrefix}-${source}-${index}`)}
-        </article>)}
-      </details>)}
-    </section>;
+  const grouped = new Map<string, RetrievedEvidence[]>();
+  for (const passage of evidence) {
+    const entries = grouped.get(passage.source) ?? [];
+    entries.push(passage);
+    grouped.set(passage.source, entries);
+  }
+  return <section className={styles.evidence}><h2>Retrieved evidence <small>{evidence.length} passages</small></h2>
+    {Array.from(grouped, ([source, passages]) => <details className={styles.source} key={source}>
+      <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
+      <p>Retrieved passages are evidence, not independent verification of generated claims.</p>
+      <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
+      {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
+        <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, `${keyPrefix}-${source}-${index}`)}
+      </article>)}
+    </details>)}
+  </section>;
 }
 
 export default function Home() {
