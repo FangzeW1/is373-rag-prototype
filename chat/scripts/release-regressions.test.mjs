@@ -19,7 +19,7 @@ test("non-stop model endings remain rejected with diagnostic finish reasons", ()
   assert.match(route, /modelFinished, providerDone/);
 });
 test("compact system instruction is conversational, brief and grounded", () => {
-  assert.match(route, /Aim for 40–80 words/);
+  assert.match(route, /Aim for 35–60 words/);
   assert.match(route, /Refer to him as Fangze/);
   assert.match(route, /Only reference passage numbers supplied in the context/);
 });
