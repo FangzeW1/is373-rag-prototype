@@ -286,7 +286,14 @@ export default function Home() {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: submittedQuestion, presentationMode: compact ? "compact" : portfolioEmbed ? "portfolio" : "standalone" }),
+        body: JSON.stringify({
+          question: submittedQuestion,
+          presentationMode: compact ? "compact" : portfolioEmbed ? "portfolio" : "standalone",
+          history: [...history, ...(phase === "complete" && lastQuestion && answer
+            ? [{ question: lastQuestion, answer }] : [])].slice(-5).map(turn => ({
+            question: turn.question.slice(0, 500), answer: turn.answer.slice(0, 600)
+          }))
+        }),
       });
 
       if (!response.ok) {
