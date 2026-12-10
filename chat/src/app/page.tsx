@@ -333,7 +333,7 @@ export default function Home() {
           <h1>Explore the thinking behind the work<span>.</span></h1>
           <p>Ask about architecture, decisions, trade-offs, security, deployment, and testing behind ATLAS, Bench & Bolt, and this knowledge explorer.</p>
         </section>
-        {!answer && !loading && <section className={styles.examples} aria-label="Suggested questions">
+        {!answer && !loading && history.length === 0 && <section className={styles.examples} aria-label="Suggested questions">
           <h2>START A CONVERSATION</h2>
           <div className={styles.promptGrid}>
             {suggestions.map(item => <button key={item} type="button" onClick={() => { setQuestion(item); document.getElementById("question-input")?.focus(); }}>{item}<span aria-hidden="true">↗</span></button>)}
