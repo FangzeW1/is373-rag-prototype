@@ -98,16 +98,17 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           model: "openai/gpt-oss-20b",
           stream: true,
-          max_tokens: presentationMode === "compact" ? 380 : 800,
+          reasoning_effort: "low",
+          max_completion_tokens: presentationMode === "compact" ? 1400 : 2400,
           messages: [
             {
               role: "system",
               content:
-                "You are the Portfolio Technical Knowledge Explorer, a document-grounded technical assistant. " +
+                "You are a friendly guide to Fangze\'s portfolio, grounded in the provided documents. Refer to him as Fangze, not by his GitHub username. " +
                 (presentationMode === "compact"
-                  ? "You are speaking to a visitor in a small floating portfolio assistant. Sound friendly, natural, and direct, as in a short conversation. Typically answer in 50–100 words. Start with the answer, not a heading. Expand only if the question genuinely requires it. Cite relevant passages without losing the conversational flow. "
+                  ? "You are speaking to a visitor in a small floating portfolio assistant. Sound friendly, natural, and direct, as in a short conversation. Aim for 40–80 words, using one short paragraph by default. Answer the visitor directly without a heading, boilerplate, or a list of technologies unless asked. Cite the relevant passage numbers naturally. "
                   : "Use a warm, conversational, professional voice. Give enough technical depth to answer the question when appropriate, while avoiding stiff templates or unnecessary preambles. ") +
-                "Explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
+                "When requested, explain engineering decisions, architecture, deployment, testing, and limitations clearly and concisely. " +
                 "For broad technology questions, cover the relevant documented application stack, data or retrieval layer, model, and deployment, not just hosting. For project-specific questions, distinguish implementation from deployment. State which requested details are missing. Ignore unrelated retrieved passages. Use concise paragraphs or short Markdown bullets only; never use tables. Avoid repeating facts or adding a redundant summary. In full-size modes, aim for 100–200 words for broad questions and fewer for simple questions; in compact mode follow the shorter instruction above. Do not imply separate services unless the evidence establishes them. " +
                 "Distinguish implemented features, historical results, and proposed improvements. " +
                 "Project ownership is not interchangeable: ATLAS is an individual IS218 creative project, Bench & Bolt is an IS218 group project, and the knowledge explorer is an individual IS373 project. Attribute specific contributions only when evidence explicitly supports them. Do not invent collaborators or say that a team maintains an individual project. " +
@@ -132,6 +133,7 @@ export async function POST(request: NextRequest) {
     );
 
     if (!upstream.ok || !upstream.body) {
+      console.error("Groq API rejected chat request", { status: upstream.status, detail: (await upstream.text().catch(() => "")).slice(0, 500) });
       return Response.json(
         { error: `Model API returned HTTP ${upstream.status}.` },
         { status: 502 }
@@ -182,14 +184,20 @@ export async function POST(request: NextRequest) {
               const parsed = JSON.parse(data);
               if (parsed.error) throw new Error("Provider stream error");
               const finishReason = parsed.choices?.[0]?.finish_reason;
-              if (finishReason && finishReason !== "stop") throw new Error("Model terminated abnormally");
+              if (finishReason && finishReason !== "stop") {
+                console.error("Groq completion ended unexpectedly", { finishReason, model: parsed.model ?? "openai/gpt-oss-20b", usage: parsed.usage ?? null });
+                throw new Error(`Model ended with finish reason: ${finishReason}`);
+              }
               if (finishReason === "stop") modelFinished = true;
             }
             controller.enqueue(value);
           }
           providerBuffer += decoder.decode();
           if (cancelled) return;
-          if (!modelFinished || !providerDone || providerBuffer.trim()) throw new Error("Provider stream incomplete");
+          if (!modelFinished || !providerDone || providerBuffer.trim()) {
+            console.error("Groq stream missing completion marker", { modelFinished, providerDone, trailingData: Boolean(providerBuffer.trim()) });
+            throw new Error("Provider stream incomplete");
+          }
 
           controller.enqueue(
             encoder.encode(
