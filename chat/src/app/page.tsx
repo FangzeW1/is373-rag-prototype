@@ -311,7 +311,7 @@ export default function Home() {
     setPhase("idle");
     setError("");
     setQuestion("");
-    try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: [] })); } catch { /* Storage may be unavailable. */ }
   }
 
   const suggestions = [
