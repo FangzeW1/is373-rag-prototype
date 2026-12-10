@@ -1,5 +1,11 @@
 # Portfolio Technical Overview
 
+## Projects, AI experience and technical skills
+
+Fangze Wang demonstrates AI application engineering through two individual projects: ATLAS (IS218), which discovers employer-hosted opportunities and offers optional AI-assisted, evidence-grounded career analysis, and the Portfolio Technical Knowledge Explorer (IS373), which uses Markdown retrieval, MiniLM embeddings, LanceDB and Groq to answer portfolio questions with inspectable evidence. ATLAS covers registered employers only; it does not establish that listings are absent from other job boards.
+
+Other portfolio projects include Bench & Bolt (IS218 team project, Flask and SQLite staff repair workflow), Career Pathway Explorer (IS373 team project, source-grounded career research and interest matching), and a calculator deployment exercise using Docker and Traefik. These demonstrate web development, collaboration, verification and deployment; they are not all AI projects.
+
 ## Purpose
 
 This portfolio demonstrates practical software engineering, AI application development, deployment, and technical research through NJIT coursework and personal projects. Working implementations are distinguished from proposed ideas and research experiments.
