@@ -130,3 +130,10 @@
 /* Embedded full page grows with content; the parent document owns scrolling. */
 .portfolioEmbed {min-height:0;}
 .portfolioEmbed .dock {position:static;}
+
+/* A compact welcome should leave most of the floating panel to its conversation. */
+.embedded .intro {padding:0 0 7px;}
+.embedded .intro p:last-child {font-size:12px;line-height:1.35;}
+.embedded .examples {padding-top:8px;}
+/* The full-size embedded page reports its intrinsic content height, independent of viewport. */
+.portfolioEmbed .content {height:auto;min-height:0;}
