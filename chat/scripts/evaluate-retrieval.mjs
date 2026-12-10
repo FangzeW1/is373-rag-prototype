@@ -5,6 +5,13 @@ import { pipeline } from "@huggingface/transformers";
 
 const cases = [
   ["Which recruitment providers does ATLAS support today?", "06-atlas.md", /Lever.*Greenhouse.*Ashby/s],
+  ["Was ATLAS an individual or group IS218 project?", "06-atlas.md", /individual IS218 creative project/i],
+  ["Is Bench & Bolt a group IS218 project?", "07-bench-bolt.md", /group project/i],
+  ["Was the Portfolio Technical Knowledge Explorer built individually?", "02-rag-architecture.md", /individual IS373 project/i],
+  ["How does ATLAS find unfamiliar employers across different industries?", "06-atlas.md", /Lever.*Greenhouse.*Ashby/s],
+  ["Are private career profiles the source of ATLAS job listings?", "06-atlas.md", /discovery.*independent of career.profile/i],
+  ["Where do I find the ATLAS case study in the portfolio?", "09-portfolio-navigation.md", /ATLAS case study/i],
+  ["Does the assistant automatically redirect me to a portfolio page?", "09-portfolio-navigation.md", /does not.*redirect/i],
   ["How are signed-in ATLAS career profiles saved?", "06-atlas.md", /autosave|debounce/i],
   ["How does Bench & Bolt prevent invalid repair status transitions?", "07-bench-bolt.md", /Accepted.*Completed/s],
   ["How does Bench & Bolt protect staff routes?", "07-bench-bolt.md", /CSRF/],
