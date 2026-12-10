@@ -39,6 +39,13 @@ export function resolveConversation(question, history = []) {
   // A context-free question should still use semantic search rather than be forced
   // into the previous project's documents.
   const contextual = /\b(it|its|that|this|he|his|him|they|their|those|previous|same|what about|why did|what work|compare|comparison|versus|vs\.?|different from)\b/i.test(question);
+  const prior = turns.length ? [...turns].reverse().map(turn => namedProjects(turn.question)).find(found => found.length) ?? [] : [];
+  // In "compare it with ATLAS", "it" refers to the last discussed project.
+  // Explicit project mentions still take priority for ordinary topic switches.
+  const comparison = /\b(compare|comparison|versus|vs\.?|different from)\b/i.test(question);
+  if (comparison && explicit.length && prior.length) {
+    selected = [...explicit, ...prior.filter(project => !explicit.some(item => item.id === project.id))];
+  }
   const useProject = explicit.length > 0 || (contextual && selected.length > 0);
   const projects = useProject ? selected : [];
   const topic = projects.map(project => project.name).join(" and ");
