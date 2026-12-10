@@ -6,13 +6,14 @@
 
 The **[Portfolio Technical Knowledge Explorer](https://rag.fwang-is373.lol/)** is a public, educational retrieval-augmented generation demo. Next.js provides a conversational interface and a server-side SSE endpoint; MiniLM embeds questions and Markdown passages, LanceDB retrieves evidence, and Groq generates answers conditioned on the retrieved text.
 
-- **Corpus:** Nine curated Markdown documents about the portfolio, RAG architecture, deployment, testing, limitations, ATLAS, Bench & Bolt, the portfolio's research articles, and canonical navigation guidance. The latest knowledge base is included only after a new image build and deployment.
+- **Corpus:** Ten curated Markdown documents about the portfolio, RAG architecture, deployment, testing, limitations, ATLAS, Bench & Bolt, the portfolio's research articles, and canonical navigation guidance. The latest knowledge base is included only after a new image build and deployment.
 - **Chunking:** Approximately 1,100 characters per section-aware passage, preferring paragraph and sentence breaks without overlap.
-- **Retrieval:** Up to eight vector candidates, with up to five distinct passages supplied to the model. This is vector retrieval, not graph, hybrid, or live web search.
-- **Streaming:** Progressive server-sent events, Stop control, and rejection of incomplete streams. Completed exchanges are retained in session storage (when available) and restored after static portfolio page navigation; earlier exchanges are not sent to the backend for contextual follow-up.
+- **Retrieval:** Project references are resolved from bounded completed turns; the question is embedded to retrieve up to eight vector candidates, and relevant project documents are prioritized for up to five evidence passages. This remains vector retrieval, not graph, hybrid, or live web search.
+- **Streaming:** Progressive server-sent events, Stop control, and rejection of incomplete streams. Completed exchanges are retained in session storage (when available) and restored after static portfolio page navigation; up to five bounded previous completed exchanges are sent to the backend for project referent resolution, never as factual evidence.
 - **Navigation:** A site-wide opt-in floating assistant offers approved, clickable portfolio destinations without automatic redirects. Generated Markdown links are accepted only when their destinations appear in the allowlist.\n- **Evidence:** Expandable grouped sources with numbered passages and links to their full Markdown documents. Model-generated numbered references are not independently verified claim-level citations.
 - **Release:** The GitHub Actions PR workflow runs tests, lint, TypeScript, build, ingestion and diagnostic retrieval evaluation. Merging `main` builds and publishes a GHCR image; deploying that image to DigitalOcean is a separate action.
 
+- [Career Pathway Explorer team system](documents/10-career-pathway-explorer.md)
 - [Knowledge base](documents/)
 - [Corpus manifest](documents/manifest.json)
 - [Technical research coverage](documents/08-portfolio-research.md)\n- [Portfolio navigation evidence](documents/09-portfolio-navigation.md)\n- [Approved destination registry](chat/scripts/navigation-registry.mjs)
