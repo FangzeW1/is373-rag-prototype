@@ -171,7 +171,7 @@ function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[];
     entries.push(passage);
     grouped.set(passage.source, entries);
   }
-  return <section className={styles.evidence}><h2>Cited evidence <small>{evidence.length} passages</small></h2>
+  return <section className={styles.evidence}><h2>Cited evidence <small>{evidence.length} {evidence.length === 1 ? "passage" : "passages"}</small></h2>
     {Array.from(grouped, ([source, passages]) => <details className={styles.source} key={source}>
       <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
       <p>Cited passages are evidence, not independent verification of generated claims.</p>
