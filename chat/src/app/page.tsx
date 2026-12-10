@@ -171,10 +171,10 @@ function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[];
     entries.push(passage);
     grouped.set(passage.source, entries);
   }
-  return <section className={styles.evidence}><h2>Retrieved evidence <small>{evidence.length} passages</small></h2>
+  return <section className={styles.evidence}><h2>Cited evidence <small>{evidence.length} passages</small></h2>
     {Array.from(grouped, ([source, passages]) => <details className={styles.source} key={source}>
       <summary>{source} <span>{passages.length} {passages.length === 1 ? "passage" : "passages"}</span></summary>
-      <p>Retrieved passages are evidence, not independent verification of generated claims.</p>
+      <p>Cited passages are evidence, not independent verification of generated claims.</p>
       <a href={`https://github.com/FangzeW1/is373-rag-prototype/blob/main/documents/${encodeURIComponent(source)}`} target="_blank" rel="noopener noreferrer">Open source document ↗</a>
       {passages.map((passage, index) => <article key={passage.id ?? index} className={styles.passage}>
         <strong>Passage {passage.passage ?? index + 1}</strong>{renderMarkdown(passage.text, `${keyPrefix}-${source}-${index}`)}
@@ -198,6 +198,7 @@ export default function Home() {
   const inFlight = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const conversationRef = useRef<HTMLDivElement | null>(null);
+  const responseRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const questionRef = useRef<HTMLTextAreaElement | null>(null);
   // Session-scoped restoration survives static page navigation. Do not persist partial output.
@@ -256,10 +257,11 @@ export default function Home() {
     if (!compact) return;
     const frame = window.requestAnimationFrame(() => {
       const area = conversationRef.current;
-      if (area) area.scrollTop = area.scrollHeight;
+      const response = responseRef.current;
+      if (area && response) area.scrollTop += response.getBoundingClientRect().top - area.getBoundingClientRect().top;
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [compact, history, answer, loading, retrievedEvidence]);
+  }, [compact, lastQuestion]);
 
   async function ask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -315,7 +317,8 @@ export default function Home() {
             .replace(/\n{3,}/g, "\n\n")
             .trim()
         );
-        setRetrievedEvidence(result.evidence);
+        const cited = new Set(Array.from(result.answer.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g), (match: RegExpMatchArray) => match[1].split(",").map(Number)).flat());
+        setRetrievedEvidence(result.evidence.filter((item: RetrievedEvidence) => item.passage !== undefined && cited.has(item.passage)));
         setPhase("complete");
       } finally {
         reader.releaseLock();
@@ -384,7 +387,7 @@ export default function Home() {
         </div>)}
         {(answer || loading || error) && <>
           {lastQuestion && <div className={styles.questionBubble}><span>YOU</span><p>{lastQuestion}</p></div>}
-          <section className={styles.response} aria-busy={loading}>
+          <section ref={responseRef} className={styles.response} aria-busy={loading}>
           <div className={styles.responseTop}><span aria-hidden="true">✦</span> KNOWLEDGE EXPLORER
             <span className={styles.status} role="status">{phase === "retrieving" ? "Retrieving evidence…" : phase === "generating" ? "Writing response…" : phase === "complete" ? "Complete" : phase === "stopped" ? "Stopped" : "Interrupted"}</span>
           </div>
