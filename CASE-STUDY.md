@@ -10,7 +10,7 @@ The project began as a local research prototype using TaskNest documentation. Th
 
 ## Implementation and design decisions
 
-Next.js provides the interface and API. The ingestion script splits Markdown by section and uses MiniLM to convert passages into numerical representations called embeddings. LanceDB finds up to eight nearby candidates for each question, and the API sends up to five distinct passages to Groq for answer generation.
+Next.js provides the interface and API. The ingestion script splits Markdown by section and uses MiniLM to convert passages into numerical representations called embeddings. The API resolves project-specific follow-up questions using up to five bounded completed exchanges, embeds a clarified question, and searches LanceDB for up to eight nearby candidates. It prioritizes relevant project documents and sends up to five distinct evidence passages to Groq for generation. Conversation history only supplies referent context, not factual evidence.
 
 Vector search helps match questions to passages even when the wording differs. Embedded LanceDB avoids a separate database server. Docker packages the app for DigitalOcean, Traefik handles HTTPS, and GitHub Actions tests, builds, and publishes the container image.
 
