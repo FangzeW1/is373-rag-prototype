@@ -99,3 +99,21 @@
 .destinationLinks a {font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#f5eee4;color:#814128;text-decoration:none;}
 .destinationLinks a:hover,.destinationLinks a:focus-visible {border-color:var(--rust);text-decoration:underline;}
 .destinationLinks small {flex-basis:100%;color:var(--muted);font-size:10px;}
+
+/* Full-size portfolio embedding intentionally does NOT use compact styles. */
+.portfolioEmbed .content { width:min(calc(100% - 44px), 860px); padding:22px 0 28px; }
+.portfolioEmbed .intro { padding-top:8px; }
+.shell { overflow-x:hidden; }
+.content { padding-bottom:28px; }
+.response { margin-block:22px; }
+.dock { z-index:2; padding:12px 0 10px; background:linear-gradient(transparent,#f8f4ed 12%); }
+.conversationActions { display:flex;justify-content:flex-end;margin-bottom:8px; }
+.conversationActions button { background:transparent;border:0;text-decoration:underline;color:var(--rust);font:inherit;font-size:12px;cursor:pointer;padding:4px 6px; }
+.conversationActions button:disabled {opacity:.45;cursor:not-allowed;}
+.conversationActions button:focus-visible {outline:2px solid var(--rust);outline-offset:2px;}
+.embedded {height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.embedded .content {min-height:100%;padding-bottom:14px;}
+.embedded .response {margin-block:12px;}
+.embedded .dock {padding-bottom:12px;}
+@media(max-width:640px) { .portfolioEmbed .content {width:calc(100% - 28px);padding-top:16px;} .response {padding:16px;} }
+@media(max-height:640px) { .embedded .intro p:last-child {font-size:11px;} .embedded .disclaimer {font-size:9px;} }
