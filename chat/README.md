@@ -1,6 +1,6 @@
 # Portfolio Technical Knowledge Explorer — local application
 
-This directory contains the Next.js frontend and RAG API for the portfolio technical knowledge explorer. The repository root contains the nine-document Markdown corpus, ingest tooling and container configuration.
+This directory contains the Next.js frontend and RAG API for the portfolio technical knowledge explorer. The repository root contains the ten-document Markdown corpus, ingest tooling and container configuration.
 
 ## Verify and start locally (Node.js 22)
 
@@ -24,7 +24,7 @@ Open http://localhost:3000. **Do not commit secrets.** The API needs `GROQ_API_K
 
 ## Test conversational behavior
 
-Ask an ATLAS classification or deadline question, a Bench & Bolt security question, and a RAG architecture question. Confirm incremental answer rendering, expandable numbered evidence and full-document links. Ask another question and verify prior completed turns remain visible while retrieval is independent for each request. Use the Stop control during generation and verify the incomplete response is discarded and the question is restored; reload to confirm completed turns restore in the same tab (when session storage is enabled). Try an unsupported question and inspect whether the answer acknowledges missing evidence rather than inventing facts. Check 320px and 375px mobile layouts, keyboard Enter/Shift+Enter, and reduced-motion styling.
+Ask an ATLAS classification or deadline question, a Bench & Bolt security question, and a RAG architecture question. Confirm incremental answer rendering, expandable numbered evidence and full-document links. Ask another question and verify prior completed turns remain visible and contextual follow-ups resolve against the correct project's evidence. Use the Stop control during generation and verify the incomplete response is discarded and the question is restored; reload to confirm completed turns restore in the same tab (when session storage is enabled). Try an unsupported question and inspect whether the answer acknowledges missing evidence rather than inventing facts. Check 320px and 375px mobile layouts, keyboard Enter/Shift+Enter, and reduced-motion styling.
 
 ## Constraints and deployment
 
@@ -34,6 +34,6 @@ Read [the repository README](../README.md) for architecture and production setup
 
 ## Floating portfolio assistant (December 2026)
 
-The static portfolio loads `portfolio-assistant.js` and `portfolio-assistant.css`, which create a bottom-right launcher on portfolio pages except the dedicated `rag-chatbot.html` page. The iframe is created only after opening; minimizing keeps it in memory while the page remains loaded. On static navigation, the iframe is reconstructed and the RAG app restores up to twelve completed turns from session storage within the browser tab when storage is available. This is not backend conversational context; each new question retrieves evidence afresh.
+The static portfolio loads `portfolio-assistant.js` and `portfolio-assistant.css`, which create a bottom-right launcher on portfolio pages except the dedicated `rag-chatbot.html` page. The iframe is created only after opening; minimizing keeps it in memory while the page remains loaded. On static navigation, the iframe is reconstructed and the RAG app restores up to twelve completed turns from session storage within the browser tab when storage is available. The client sends up to five bounded prior completed exchanges to the backend for lightweight project-aware retrieval; previous answers are not treated as source evidence.
 
-The ninth Markdown document describes canonical navigation destinations. `scripts/navigation-registry.mjs` contains the only clickable destinations the chat recommends; arbitrary URLs from generated Markdown are rejected. It does not redirect users. Validate manual desktop/mobile positioning, Escape to close, open-state restoration between portfolio pages, existing chat evidence, streaming, Stop, and standalone behavior. The dedicated portfolio iframe uses a sandbox; external destinations open separately rather than navigating the parent.
+The ninth Markdown document describes canonical navigation destinations; the tenth documents the separate IS373 Career Pathway Explorer group system. `scripts/navigation-registry.mjs` contains the only clickable destinations the chat recommends; arbitrary URLs from generated Markdown are rejected. It does not redirect users. Validate manual desktop/mobile positioning, Escape to close, open-state restoration between portfolio pages, existing chat evidence, streaming, Stop, and standalone behavior. The dedicated portfolio iframe uses a sandbox; external destinations open separately rather than navigating the parent.
