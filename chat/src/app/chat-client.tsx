@@ -227,12 +227,29 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: turns.slice(-12) })); }
     catch { /* No storage, in-memory behavior still works. */ }
   }, [restored, loading, history, phase, lastQuestion, answer, retrievedEvidence]);
-  // Only the full-size portfolio embed reports its natural document height.
+  // A direct mobile visit follows the visible viewport, including the keyboard.
+  // Embedded views are sized by the host iframe, so never use the top-level
+  // viewport dimensions there.
+  useEffect(() => {
+    if (window.parent !== window) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const sync = () => document.documentElement.style.setProperty("--chat-visible-height", viewport.height + "px");
+    viewport.addEventListener("resize", sync);
+    sync();
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      document.documentElement.style.removeProperty("--chat-visible-height");
+    };
+  }, []);
+  // Only the desktop full-size portfolio embed reports its natural document height.
   // The parent verifies origin, source window and message shape.
   useEffect(() => {
     if (!portfolioEmbed || window.parent === window) return;
     let lastHeight = 0;
+    const mobile = window.matchMedia("(max-width:760px)");
     const notify = () => {
+      if (mobile.matches) { lastHeight = 0; return; }
       const content = contentRef.current;
       if (!content) return;
       const height = Math.ceil(content.getBoundingClientRect().height);
@@ -243,12 +260,16 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
     };
     const observer = new ResizeObserver(notify);
     if (contentRef.current) observer.observe(contentRef.current);
+    mobile.addEventListener("change", notify);
     notify();
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      mobile.removeEventListener("change", notify);
+    };
   }, [portfolioEmbed]);
 
   useEffect(() => {
-    if (!compact) return;
+    if (!compact && !window.matchMedia("(max-width:760px)").matches) return;
     const frame = window.requestAnimationFrame(() => {
       const area = conversationRef.current;
       const response = responseRef.current;
@@ -372,6 +393,7 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
       </header>}
       <div className={styles.content} ref={contentRef}>
         <section className={styles.intro}>
+          {!compact && <p className={styles.mobileIntro}>Ask me about Fangze and his projects.</p>}
           {!compact && <div className={styles.stars} aria-hidden="true">✦ · ✧ · ✦</div>}
           {!compact && <p className={styles.eyebrow}>PORTFOLIO / DOCUMENT-GROUNDED AI</p>}
           {!compact && <h1>Explore the thinking behind the work<span>.</span></h1>}
@@ -410,15 +432,18 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
           <form className={styles.composer} onSubmit={ask}>
             <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
             <textarea ref={questionRef} id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
-              placeholder={compact ? "Ask about Fangze’s work…" : "Ask about Fangze’s projects, research, or technologies…"}
+              placeholder="Ask about Fangze’s work…"
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
               rows={2} maxLength={2000} aria-describedby="composer-hint" />
-            <div className={styles.controls}><span id="composer-hint">{question.length}/2000 · Enter to ask · Shift+Enter for a new line</span>
+            <div className={styles.controls}><span id="composer-hint">{question.length}/2000<span className={styles.keyboardHint}> · Enter to ask · Shift+Enter for a new line</span></span>
               {loading ? <button className={styles.stop} type="button" onClick={() => abortRef.current?.abort()}>■ Stop</button>
                 : <button className={styles.send} type="submit" aria-label="Ask question" disabled={!question.trim()}>↑</button>}
             </div>
           </form>
-          <p className={styles.disclaimer}>{compact ? "Answers may be inaccurate. Inspect evidence. Completed chats stay in this tab when storage is available. Do not submit sensitive information." : "Each question is retrieved independently. Completed turns are retained in this browser tab when storage is available. Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information."}</p>
+          <p className={styles.disclaimer}>
+            <span className={compact ? undefined : styles.mobileDisclaimer}>Answers may be inaccurate. Inspect evidence. Completed chats stay in this tab when storage is available. Do not submit sensitive information.</span>
+            {!compact && <span className={styles.desktopDisclaimer}>Each question is retrieved independently. Completed turns are retained in this browser tab when storage is available. Generated answers may contain mistakes. Inspect evidence before relying on a claim. Do not submit sensitive information.</span>}
+          </p>
         </div>
       </div>
     </main>

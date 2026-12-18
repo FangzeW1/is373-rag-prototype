@@ -147,3 +147,74 @@
   .embedded .conversationActions button {min-height:30px;}
   .embedded .disclaimer {font-size:10px;line-height:1.35;}
 }
+
+/* One responsive conversation surface for the dedicated page and the
+   floating assistant. At narrow widths the host owns the outer height,
+   while the chat itself owns only the message scroll. */
+.mobileIntro,.mobileDisclaimer {display:none;}
+@media(max-width:760px) {
+  .shell,.shell.embedded,.shell.portfolioEmbed {
+    position:relative;inset:auto;display:flex;flex-direction:column;
+    width:100%;max-width:none;height:100vh;height:var(--chat-visible-height,100dvh);
+    min-height:0;overflow:hidden;overscroll-behavior:contain;
+    background:#f8f4ed;
+  }
+  .shell .nav {flex:0 0 auto;min-height:48px;padding:9px 12px;gap:10px;}
+  .shell .nav .brand {font-size:16px;min-width:0;}
+  .shell .nav .brand span {font-size:14px;}
+  .shell .nav .brand small {display:none;}
+  .shell .nav > a:last-child {white-space:nowrap;font-size:12px;}
+  .shell .content,.shell.embedded .content,.shell.portfolioEmbed .content {
+    display:flex;flex-direction:column;align-items:stretch;flex:1 1 0;
+    width:100%;max-width:none;height:auto;min-width:0;min-height:0;
+    margin:0;padding:12px 12px 0;overflow:hidden;
+  }
+  .shell .intro {flex:0 0 auto;width:100%;padding:0 0 10px;overflow:hidden;}
+  .shell .intro h1,.shell .intro .eyebrow,.shell .intro .stars,
+  .shell:not(.embedded) .intro > p:not(.mobileIntro) {display:none;}
+  .shell .intro .mobileIntro,.shell.embedded .intro p {
+    display:block;margin:0;font-size:14px;line-height:1.45;color:var(--muted);max-width:100%;
+  }
+  .shell .conversation,.shell.embedded .conversation {
+    display:block;flex:1 1 0;width:100%;min-width:0;min-height:0;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    padding:0 2px 8px 0;scrollbar-gutter:auto;
+  }
+  .shell .examples {padding:12px 0 4px;}
+  .shell .examples h2 {font-size:11px;margin-bottom:9px;}
+  .shell .promptGrid {grid-template-columns:minmax(0,1fr);gap:8px;}
+  .shell .promptGrid button {width:100%;min-width:0;min-height:44px;font-size:14px;padding:10px 12px;}
+  .shell .questionBubble {max-width:92%;margin:12px 0 0 auto;padding:10px 13px;font-size:14px;}
+  .shell .response {width:100%;max-width:100%;margin:12px 0;padding:14px;border-radius:12px;min-width:0;}
+  .shell .responseTop {font-size:10px;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+  .shell .responseTop>span:first-child {font-size:22px;}
+  .shell .markdown {font-size:14px;line-height:1.65;}
+  .shell .markdown pre {max-width:100%;overflow-x:auto;}
+  .shell .evidence {padding-top:12px;margin-top:14px;}
+  .shell .source {padding:10px;margin:8px 0;min-width:0;overflow-wrap:anywhere;}
+  .shell .source summary {flex-wrap:wrap;}
+  .shell .dock,.shell.embedded .dock,.shell.portfolioEmbed .dock {
+    position:static;flex:0 0 auto;min-width:0;width:100%;
+    padding:6px 0 max(10px,env(safe-area-inset-bottom));margin:0;
+    background:#f8f4ed;border-top:1px solid var(--line);
+  }
+  .shell .conversationActions {margin:0 0 4px;}
+  .shell .conversationActions button {min-height:32px;padding:4px 6px;font-size:12px;}
+  .shell .composer {width:100%;min-width:0;padding:9px 10px;border-radius:13px;}
+  .shell .composer textarea {display:block;width:100%;min-width:0;min-height:44px;max-height:90px;resize:none;font-size:16px;line-height:1.35;}
+  .shell .controls {gap:8px;margin-top:4px;}
+  .shell .controls span {font-size:11px;}
+  .shell .send {width:44px;height:44px;}
+  .shell .stop {min-height:44px;}
+  .shell .disclaimer {font-size:11px;line-height:1.4;margin:6px 0 0;}
+  .shell .mobileDisclaimer {display:inline;}
+  .shell .desktopDisclaimer {display:none;}
+}
+@media(max-width:760px) and (pointer:coarse) { .shell .keyboardHint {display:none;} }
+@media(max-width:760px) and (max-height:420px) {
+  .shell .content,.shell.embedded .content,.shell.portfolioEmbed .content {padding-top:7px;}
+  .shell .intro {padding-bottom:5px;}
+  .shell .disclaimer {font-size:10px;line-height:1.25;}
+  .shell .conversationActions {margin-bottom:2px;}
+  .shell .composer textarea {min-height:32px;max-height:64px;}
+}

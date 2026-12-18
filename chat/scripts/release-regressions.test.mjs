@@ -67,3 +67,14 @@ test("first render uses server-selected compact mode and compact fills the ifram
   assert.match(css, /\.embedded \{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%/);
   assert.match(css, /\.embedded \.content \{display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none/);
 });
+
+test("narrow standalone and embedded layouts share a viewport-filling conversation and dock", () => {
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /\.shell \.content,\.shell\.embedded \.content,\.shell\.portfolioEmbed \.content\s*\{/);
+  assert.match(css, /flex:1 1 0;width:100%;min-width:0;min-height:0;\s*overflow-y:auto/);
+  assert.match(css, /\.shell \.dock,\.shell\.embedded \.dock,\.shell\.portfolioEmbed \.dock/);
+  assert.match(css, /font-size:16px;line-height:1\.35/);
+  assert.match(page, /mobile\.matches\) \{ lastHeight = 0; return; \}/);
+  assert.match(page, /window\.visualViewport/);
+  assert.match(page, /styles\.mobileIntro/);
+});
