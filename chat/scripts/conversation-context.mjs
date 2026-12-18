@@ -1,5 +1,6 @@
 // Shared, deterministic conversation scoping; no extra model calls or server sessions.
 const PROJECTS = [
+  { id: "sigils", name: "Sigils", source: "11-sigils.md", pattern: /\b(?:sigils|sigil game|emblem game|collectible emblem game)\b/i },
   { id: "career", name: "Career Pathway Explorer", source: "10-career-pathway-explorer.md", pattern: /\b(?:career pathway explorer|career pathways?|pathway explorer|is373 group (?:project|work)|career matching)\b/i },
   { id: "atlas", name: "ATLAS", source: "06-atlas.md", pattern: /\batlas\b/i },
   { id: "bench", name: "Bench & Bolt", source: "07-bench-bolt.md", pattern: /\b(?:bench\s*(?:&|and)\s*bolt|bench-bolt)\b/i },

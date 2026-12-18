@@ -38,3 +38,9 @@ test("Whole-term matching does not confuse storage with RAG", () => {
   assert.equal(recommendations[0]?.id, "persistence");
   assert.ok(!recommendations.some(item => item.id === "rag"));
 });
+
+test("Sigils navigation distinguishes playable game and case study", () => {
+  assert.equal(recommendDestinations("Where can I play Sigils?")[0]?.id, "sigils-live");
+  assert.equal(recommendDestinations("Where is the Sigils case study?")[0]?.id, "sigils");
+  assert.deepEqual(recommendDestinations("How do rituals in Sigils work?"), []);
+});

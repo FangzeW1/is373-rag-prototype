@@ -1,6 +1,6 @@
 # Portfolio navigation and canonical destinations
 
-Verified against the static portfolio pages on December 9, 2026. These destinations describe where visitors can find published project and technical information; this document is not a command to redirect anybody. The interface uses its own approved destination registry for links.
+Verified against the static portfolio pages on December 18, 2026. These destinations describe where visitors can find published project and technical information; this document is not a command to redirect anybody. The interface uses its own approved destination registry for links.
 
 ## Link policy
 The chatbot does not generate unvalidated navigation URLs, redirect visitors, or open links automatically. The interface displays clickable suggestions only from `chat/scripts/navigation-registry.mjs` in response to navigation intent. An explanatory answer should name relevant destinations without printing raw URLs. All visitors choose whether to open a suggested destination.
@@ -17,7 +17,8 @@ The chatbot does not generate unvalidated navigation URLs, redirect visitors, or
 - Bench & Bolt case study: https://fangzew1.github.io/portfolio-research/bench-bolt.html — Flask and SQLite repair inquiry workflow. Group preview: https://bench-bolt.fwang-is373.lol/.
 - RAG explorer page: https://fangzew1.github.io/portfolio-research/rag-chatbot.html — dedicated embedded Knowledge Explorer. Standalone app: https://rag.fwang-is373.lol/.
 - RAG case study: https://fangzew1.github.io/portfolio-research/rag-case-study.html — implementation and evidence for the document-grounded assistant.
-- Career Pathway case study: https://fangzew1.github.io/portfolio-research/career-pathway-case-study.html — in-development student career pathway project.
+- Career Pathway case study: https://fangzew1.github.io/portfolio-research/career-pathway-case-study.html — group student career exploration, comparison and roadmap project. Enhanced demo: https://pathways.fwang-is373.lol/.
+- Sigils case study: https://fangzew1.github.io/portfolio-research/sigils-case-study.html — collectible emblem game, rarity, rituals, visual and audio systems. Play at https://fangzew1.github.io/sigils/.
 - Calculator case study: https://fangzew1.github.io/portfolio-research/calculator-case-study.html — Docker and Traefik deployment exercise.
 
 ## Representative research articles

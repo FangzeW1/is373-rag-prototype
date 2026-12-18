@@ -39,3 +39,13 @@ test("answer correctness is not inferred from retrieval checks", () => {
   assert.match(evalSource, /Expected evidence in top five/);
   assert.match(evalSource, /Diagnostic only/);
 });
+
+test("Sigils documentation distinguishes personal project, game systems and audio credits", () => {
+  const sigils = readFileSync(path.join(docs, "11-sigils.md"), "utf8");
+  assert.match(sigils, /personal creative software project/i);
+  assert.match(sigils, /rituals unlock/i);
+  assert.match(sigils, /audio credits/i);
+  assert.match(promptSource, /Sigils is a personal project/);
+  const manifest = JSON.parse(readFileSync(path.join(docs, "manifest.json"), "utf8"));
+  assert.ok(manifest.documents.some(doc => doc.file === "11-sigils.md"));
+});

@@ -9,6 +9,9 @@ export const DESTINATIONS = Object.freeze([
   { id: "contact", label: "Contact form", url: "https://fangzew1.github.io/portfolio-research/contact.html", terms: ["contact", "email", "reach out", "message"] },
   { id: "atlas", label: "ATLAS case study", url: "https://fangzew1.github.io/portfolio-research/atlas-case-study.html", terms: ["atlas", "jobs", "internships", "opportunities"] },
   { id: "atlas-live", label: "Try ATLAS", url: "https://atlas.fwang-is373.lol/", terms: ["atlas demo", "atlas application", "try atlas"] },
+  { id: "sigils-live", label: "Play Sigils", url: "https://fangzew1.github.io/sigils/", terms: ["play sigils", "try sigils", "sigils game", "sigils demo"] },
+  { id: "sigils", label: "Sigils case study", url: "https://fangzew1.github.io/portfolio-research/sigils-case-study.html", terms: ["sigils", "sigils case study", "emblem game"] },
+  { id: "calculator", label: "Calculator case study", url: "https://fangzew1.github.io/portfolio-research/calculator-case-study.html", terms: ["calculator", "calculator case study"] },
   { id: "bench-bolt", label: "Bench & Bolt case study", url: "https://fangzew1.github.io/portfolio-research/bench-bolt.html", terms: ["bench", "bolt", "repair", "flask"] },
   { id: "rag", label: "RAG chatbot project", url: "https://fangzew1.github.io/portfolio-research/rag-chatbot.html", terms: ["rag", "chatbot", "knowledge explorer"] },
   { id: "rag-study", label: "RAG case study", url: "https://fangzew1.github.io/portfolio-research/rag-case-study.html", terms: ["rag architecture", "rag case study", "retrieval"] },
@@ -20,7 +23,7 @@ export const DESTINATIONS = Object.freeze([
   { id: "backend", label: "Backend architecture research", url: "https://fangzew1.github.io/portfolio-research/backend-architecture.html", terms: ["backend", "architecture", "flask", "nextjs"] },
   { id: "deployment", label: "Hosting research", url: "https://fangzew1.github.io/portfolio-research/hosting-infrastructure.html", terms: ["hosting", "deployment", "digitalocean", "traefik"] }
 ]);
-const DIRECT_INTENT = /\b(where|find|navigate|navigation|go to|take me|show me|which page|link to|visit|open|how do i get|looking for|read about)\b/i;
+const DIRECT_INTENT = /\b(where|find|navigate|navigation|go to|take me|show me|which page|link to|visit|open|how do i get|looking for|read about|play sigils|try sigils)\b/i;
 export function recommendDestinations(question, limit = 3) {
   if (typeof question !== "string" || !DIRECT_INTENT.test(question)) return [];
   const normalized = " " + question.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g, " ").trim() + " ";

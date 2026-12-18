@@ -4,6 +4,11 @@ import * as lancedb from "@lancedb/lancedb";
 import { pipeline } from "@huggingface/transformers";
 
 const cases = [
+  ["How do Sigils rituals use ring and focus connections?", "11-sigils.md", /ring.*focus/s],
+  ["What rarities and discovery draws does Sigils have?", "11-sigils.md", /rarity.*Discovery/s],
+  ["How does Sigils handle music and sound effects?", "11-sigils.md", /music.*sound effects/is],
+  ["How does ATLAS import a resume?", "06-atlas.md", /PDF.*DOCX/s],
+  ["What does Career Pathway Explorer's roadmap offer?", "10-career-pathway-explorer.md", /roadmap.*skills/is],
   ["Which recruitment providers does ATLAS support today?", "06-atlas.md", /Lever.*Greenhouse.*Ashby/s],
   ["Was ATLAS an individual or group IS218 project?", "06-atlas.md", /individual IS218 creative project/i],
   ["Is Bench & Bolt a group IS218 project?", "07-bench-bolt.md", /group project/i],

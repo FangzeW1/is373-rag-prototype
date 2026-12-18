@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { boundedHistory, resolveConversation, selectProjectEvidence } from "./conversation-context.mjs";
 const history = question => [{ question, answer: "Prior response with a [1] citation." }];
 const sources = [
+  { source: "11-sigils.md", text: "Sigils ritual and audio content" },
   { source: "06-atlas.md", text: "ATLAS content" },
   { source: "07-bench-bolt.md", text: "Repair content" },
   { source: "10-career-pathway-explorer.md", text: "Career content" },
@@ -60,4 +61,14 @@ test("comparison reserves evidence slots for both projects when one dominates ca
   const evidence = selectProjectEvidence(candidates, result.projects);
   assert.equal(evidence.length, 5);
   assert.ok(evidence.some(row => row.source === "07-bench-bolt.md"));
+});
+
+test("Sigils follow-ups retain their game evidence and exclude other projects", () => {
+  const result = resolveConversation("How do its rituals work?", history("Tell me about Sigils."));
+  assert.equal(result.projects[0].id, "sigils");
+  assert.deepEqual(selectProjectEvidence(sources, result.projects).map(row => row.source), ["11-sigils.md"]);
+});
+test("Explicit switch from Sigils to ATLAS does not retain game evidence", () => {
+  const result = resolveConversation("How does ATLAS rank jobs?", history("Tell me about Sigils."));
+  assert.deepEqual(selectProjectEvidence(sources, result.projects).map(row => row.source), ["06-atlas.md"]);
 });
