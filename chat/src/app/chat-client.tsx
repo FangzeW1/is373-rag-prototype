@@ -179,7 +179,9 @@ function EvidencePanel({ evidence, keyPrefix }: { evidence: RetrievedEvidence[];
   </section>;
 }
 
-export default function ChatClient({ compact, portfolioEmbed }: { compact: boolean; portfolioEmbed: boolean }) {
+export default function ChatClient({ compact, portfolioEmbed, mobile, returnUrl }: { compact: boolean; portfolioEmbed: boolean; mobile: boolean; returnUrl: string }) {
+  const [narrowTopLevel, setNarrowTopLevel] = useState(false);
+  const mobileLayout = mobile || narrowTopLevel;
   const [history, setHistory] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -227,6 +229,19 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ turns: turns.slice(-12) })); }
     catch { /* No storage, in-memory behavior still works. */ }
   }, [restored, loading, history, phase, lastQuestion, answer, retrievedEvidence]);
+  // Only the top-level page decides mobile layout. A desktop floating iframe
+  // has a narrow viewport too, but must retain its original compact styling.
+  useEffect(() => {
+    if (window.parent !== window) return;
+    const media = window.matchMedia("(max-width:760px)");
+    const sync = () => setNarrowTopLevel(media.matches);
+    const frame = window.requestAnimationFrame(sync);
+    media.addEventListener("change", sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      media.removeEventListener("change", sync);
+    };
+  }, []);
   // A direct mobile visit follows the visible viewport, including the keyboard.
   // Embedded views are sized by the host iframe, so never use the top-level
   // viewport dimensions there.
@@ -386,7 +401,11 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
     "What is Bench & Bolt, and what did Fangze contribute?",
   ];
   return (
-    <main data-chat-mode={compact ? "compact" : portfolioEmbed ? "portfolio" : "standalone"} className={`${styles.shell} ${compact ? styles.embedded : ""} ${portfolioEmbed ? styles.portfolioEmbed : ""}`}>
+    <main data-chat-mode={compact ? "compact" : portfolioEmbed ? "portfolio" : "standalone"} data-chat-layout={mobileLayout ? "mobile" : "desktop"} className={`${styles.shell} ${compact ? styles.embedded : ""} ${portfolioEmbed ? styles.portfolioEmbed : ""}`}>
+      {compact && mobileLayout && <header className={styles.mobileHeader}>
+        <div><strong>✦ RAG-powered portfolio guide</strong><span>Knowledge Explorer</span></div>
+        <a className={styles.mobileClose} href={returnUrl} aria-label="Return to portfolio">×</a>
+      </header>}
       {!compact && !portfolioEmbed && <header className={styles.nav}>
         <a className={styles.brand} target="_top" href="https://fangzew1.github.io/portfolio-research/">✦ <span>Fangze Wang <small>/ Knowledge Explorer</small></span></a>
         <a target="_top" href="https://fangzew1.github.io/portfolio-research/projects.html">← Portfolio</a>
@@ -432,7 +451,7 @@ export default function ChatClient({ compact, portfolioEmbed }: { compact: boole
           <form className={styles.composer} onSubmit={ask}>
             <label htmlFor="question-input" className={styles.visuallyHidden}>Ask a question about the projects</label>
             <textarea ref={questionRef} id="question-input" value={question} onChange={event => setQuestion(event.target.value)}
-              placeholder="Ask about Fangze’s work…"
+              placeholder={compact || mobileLayout ? "Ask about Fangze’s work…" : "Ask about Fangze’s projects, research, or technologies…"}
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
               rows={2} maxLength={2000} aria-describedby="composer-hint" />
             <div className={styles.controls}><span id="composer-hint">{question.length}/2000<span className={styles.keyboardHint}> · Enter to ask · Shift+Enter for a new line</span></span>

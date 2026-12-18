@@ -68,13 +68,17 @@ test("first render uses server-selected compact mode and compact fills the ifram
   assert.match(css, /\.embedded \.content \{display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none/);
 });
 
-test("narrow standalone and embedded layouts share a viewport-filling conversation and dock", () => {
+test("mobile chat uses a top-level route, with narrow desktop iframes excluded from mobile styles", () => {
   assert.match(css, /@media\(max-width:760px\)/);
-  assert.match(css, /\.shell \.content,\.shell\.embedded \.content,\.shell\.portfolioEmbed \.content\s*\{/);
+  assert.match(css, /\.shell\[data-chat-layout="mobile"\] \.content/);
   assert.match(css, /flex:1 1 0;width:100%;min-width:0;min-height:0;\s*overflow-y:auto/);
-  assert.match(css, /\.shell \.dock,\.shell\.embedded \.dock,\.shell\.portfolioEmbed \.dock/);
+  assert.match(css, /\.shell\[data-chat-layout="mobile"\] \.dock/);
   assert.match(css, /font-size:16px;line-height:1\.35/);
-  assert.match(page, /mobile\.matches\) \{ lastHeight = 0; return; \}/);
+  assert.match(page, /if \(window\.parent !== window\) return;/);
+  assert.match(page, /data-chat-layout=\{mobileLayout \? "mobile" : "desktop"\}/);
+  assert.match(page, /aria-label="Return to portfolio"/);
   assert.match(page, /window\.visualViewport/);
-  assert.match(page, /styles\.mobileIntro/);
+  const entry = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.match(entry, /const mobile = compact && params\.mobile === "1"/);
+  assert.match(entry, /candidate\.origin === portfolioOrigin/);
 });
