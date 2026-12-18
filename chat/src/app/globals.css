@@ -8,4 +8,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #
 a { color:inherit; }
 
 /* Avoid a viewport-height floor in the resizing iframe; it prevents shrinking. */
-html:has(.portfolioEmbed),body:has(.portfolioEmbed) {min-height:0;height:auto;}
+html:has(main[data-chat-mode="portfolio"]),body:has(main[data-chat-mode="portfolio"]) {min-height:0;height:auto;}
+
+/* A floating chat is sized by its iframe, not the top-level mobile viewport. */
+html:has(main[data-chat-mode="compact"]),body:has(main[data-chat-mode="compact"]) {width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:contain;-webkit-text-size-adjust:100%;text-size-adjust:100%;}

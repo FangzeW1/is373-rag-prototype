@@ -91,7 +91,7 @@
 .embedded .source {padding:9px;margin:7px 0;}
 .embedded .dock {padding:6px 0;background:#f8f4ed;}
 .embedded .composer {padding:7px 9px;border-radius:12px;}
-.embedded .composer textarea {min-height:38px;font-size:13px;}
+.embedded .composer textarea {display:block;min-height:38px;max-height:84px;resize:none;font-size:13px;}
 .embedded .disclaimer {font-size:10px;line-height:1.4;}
 .embedded .controls span {font-size:9px;}
 .destinationLinks {border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
@@ -111,7 +111,7 @@
 .conversationActions button { background:transparent;border:0;text-decoration:underline;color:var(--rust);font:inherit;font-size:12px;cursor:pointer;padding:4px 6px; }
 .conversationActions button:disabled {opacity:.45;cursor:not-allowed;}
 .conversationActions button:focus-visible {outline:2px solid var(--rust);outline-offset:2px;}
-.embedded {height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.embedded {height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
 .embedded .content {min-height:100%;padding-bottom:14px;}
 .embedded .response {margin-block:12px;}
 .embedded .dock {padding-bottom:12px;}
@@ -119,11 +119,11 @@
 @media(max-height:640px) { .embedded .intro p:last-child {font-size:11px;} .embedded .disclaimer {font-size:9px;} }
 
 /* Floating iframe: only the conversation scrolls; the composer remains fixed. */
-.embedded {display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;}
-.embedded .content {display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding-bottom:0;}
+.embedded {position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;}
+.embedded .content {display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none;margin:0;padding:12px 12px 0;overflow:hidden;}
 .embedded .intro {flex:0 0 auto;}
 .conversation {min-width:0;}
-.embedded .conversation {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:3px;}
+.embedded .conversation {flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:auto;padding-right:3px;}
 .embedded .dock {flex:0 0 auto;position:static;margin:0;padding:8px 0 10px;}
 .embedded .examples + .dock {position:static;}
 .embedded .disclaimer {margin-top:5px;}
@@ -137,3 +137,13 @@
 .embedded .examples {padding-top:8px;}
 /* The full-size embedded page reports its intrinsic content height, independent of viewport. */
 .portfolioEmbed .content {height:auto;min-height:0;}
+
+/* Touch devices: keep controls comfortably tappable, prevent input auto-zoom,
+   and preserve the available conversation height when the keyboard opens. */
+@media (pointer:coarse) {
+  .embedded .content {padding:10px 10px 0;}
+  .embedded .composer textarea {font-size:16px;line-height:1.35;min-height:44px;}
+  .embedded .send {width:44px;height:44px;}
+  .embedded .conversationActions button {min-height:30px;}
+  .embedded .disclaimer {font-size:10px;line-height:1.35;}
+}

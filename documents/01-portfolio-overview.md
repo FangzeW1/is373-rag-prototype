@@ -20,6 +20,9 @@ The knowledge explorer is Fangze Wang's individual IS373 project, not a group as
 
 The explorer prefers paragraph and sentence boundaries when chunking documents, with word-boundary fallback for longer passages. Retrieved evidence is grouped into expandable panels by source document, with a passage count, numbered passages, basic Markdown formatting, and one link to the full document per source.
 
+## Professional contact
+Visitors can request Fangze's resume privately through the portfolio Contact page by choosing "Resume request" and submitting the form. The resume is not offered as a public download.
+
 ## Separation of services
 
 The portfolio and RAG application have separate deployment environments. GitHub Pages serves the portfolio's static content, while a Docker container runs the Next.js application on DigitalOcean. This separation allows the AI application to be updated independently of the portfolio website.

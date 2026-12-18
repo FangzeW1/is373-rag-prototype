@@ -5,11 +5,14 @@ Verified against the static portfolio pages on December 18, 2026. These destinat
 ## Link policy
 The chatbot does not generate unvalidated navigation URLs, redirect visitors, or open links automatically. The interface displays clickable suggestions only from `chat/scripts/navigation-registry.mjs` in response to navigation intent. An explanatory answer should name relevant destinations without printing raw URLs. All visitors choose whether to open a suggested destination.
 
+## Resume requests
+Fangze Wang's resume is available by private request, not as a public portfolio download. Visitors can open the Contact page, select "Resume request" as the reason for contact, and submit the contact form. Fangze will follow up privately. This contact route is separate from ATLAS's resume import feature.
+
 ## Main pages
 - Home: https://fangzew1.github.io/portfolio-research/ — introduction, featured work, research previews and contact entry point.
 - Projects: https://fangzew1.github.io/portfolio-research/projects.html — working applications, project cards, case studies, and status disclosures.
 - Research: https://fangzew1.github.io/portfolio-research/research.html — technical articles covering AI/retrieval, backend engineering, infrastructure, and career planning.
-- Contact: https://fangzew1.github.io/portfolio-research/contact.html — contact form for project questions and professional inquiries.
+- Contact: https://fangzew1.github.io/portfolio-research/contact.html — contact form for resume requests, employment opportunities, project questions and professional inquiries.
 - Interactive study: https://fangzew1.github.io/portfolio-research/study.html — study and practice exercises.
 
 ## Projects and supporting material

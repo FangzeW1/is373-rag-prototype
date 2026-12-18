@@ -24,7 +24,19 @@ export const DESTINATIONS = Object.freeze([
   { id: "deployment", label: "Hosting research", url: "https://fangzew1.github.io/portfolio-research/hosting-infrastructure.html", terms: ["hosting", "deployment", "digitalocean", "traefik"] }
 ]);
 const DIRECT_INTENT = /\b(where|find|navigate|navigation|go to|take me|show me|which page|link to|visit|open|how do i get|looking for|read about|play sigils|try sigils)\b/i;
+// Personal resume requests are distinct from using a resume inside ATLAS.
+export function isResumeRequest(question) {
+  if (typeof question !== "string") return false;
+  const q = question.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const resume = "(?:resume|cv|curriculum vitae)";
+  if (!new RegExp("\\b" + resume + "\\b").test(q)) return false;
+  if (new RegExp("\\b(?:fangze(?:\\s+wang)?['’]s|his|your)\\s+(?:professional\\s+)?" + resume + "\\b").test(q)) return true;
+  if (/\b(?:atlas|import|upload|parse|extract|my resume|my cv|own resume|write|build|improve|review|tailor)\b/.test(q)) return false;
+  return /\b(?:where|find|download|request|copy|send|share|see|view|get|have|contact|access|available|link|provide|show|receive)\b/.test(q) ||
+    new RegExp("^" + resume + "[?.!]*$").test(q);
+}
 export function recommendDestinations(question, limit = 3) {
+  if (isResumeRequest(question)) return DESTINATIONS.filter(item => item.id === "contact").slice(0, limit);
   if (typeof question !== "string" || !DIRECT_INTENT.test(question)) return [];
   const normalized = " " + question.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g, " ").trim() + " ";
   const hits = DESTINATIONS.map(item => ({

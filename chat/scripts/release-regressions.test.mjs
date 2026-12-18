@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 const route = readFileSync(new URL("../src/app/api/chat/route.ts", import.meta.url), "utf8");
-const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const page = readFileSync(new URL("../src/app/chat-client.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/app/page.module.css", import.meta.url), "utf8");
 const globalCss = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 
@@ -41,11 +41,11 @@ test("iframe reports intrinsic content height and never viewport scrollHeight", 
   assert.match(page, /portfolio-rag-reset-scroll/);
   assert.match(page, /https:\/\/fangzew1\.github\.io/);
   assert.match(css, /\.portfolioEmbed \.content \{height:auto;min-height:0;\}/);
-  assert.match(globalCss, /body:has\(\.portfolioEmbed\)/);
+  assert.match(globalCss, /body:has\(main\[data-chat-mode="portfolio"\]\)/);
 });
 test("floating chat has condensed intro and a single scrolling conversation", () => {
   assert.match(page, /compact \? <p>Ask me about Fangze and his projects\.<\/p>/);
-  assert.match(css, /\.embedded \.conversation \{flex:1 1 auto;min-height:0;overflow-y:auto/);
+  assert.match(css, /\.embedded \.conversation \{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto/);
   assert.match(css, /\.embedded \.dock \{flex:0 0 auto;position:static/);
 });
 
@@ -56,4 +56,14 @@ test("completed answers retain inspectable retrieval regardless of citation form
   assert.match(page, /turn.evidence.length > 0/);
   assert.doesNotMatch(page, /cited.has\(item.passage\)/);
   assert.doesNotMatch(page, /"The demo|"The hourly demo/);
+});
+
+test("first render uses server-selected compact mode and compact fills the iframe", () => {
+  const entry = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.match(entry, /const params = await searchParams/);
+  assert.match(entry, /const compact = params.compact === "1"/);
+  assert.match(entry, /<ChatClient compact={compact} portfolioEmbed={portfolioEmbed}/);
+  assert.doesNotMatch(page, /useSyncExternalStore|serverEmbedded/);
+  assert.match(css, /\.embedded \{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%/);
+  assert.match(css, /\.embedded \.content \{display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none/);
 });
