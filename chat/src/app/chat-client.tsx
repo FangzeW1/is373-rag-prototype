@@ -261,10 +261,13 @@ export default function ChatClient({ compact, portfolioEmbed, mobile, returnUrl 
   // The parent verifies origin, source window and message shape.
   useEffect(() => {
     if (!portfolioEmbed || window.parent === window) return;
+    // The parent redirects narrow top-level visitors to the mobile chat.
+    // An iframe can itself be narrower than 760px even on a desktop host,
+    // so keep reporting its natural height regardless of its own width.
+    const root = document.documentElement;
+    root.setAttribute("data-portfolio-rag-frame", "");
     let lastHeight = 0;
-    const mobile = window.matchMedia("(max-width:760px)");
     const notify = () => {
-      if (mobile.matches) { lastHeight = 0; return; }
       const content = contentRef.current;
       if (!content) return;
       const height = Math.ceil(content.getBoundingClientRect().height);
@@ -275,11 +278,10 @@ export default function ChatClient({ compact, portfolioEmbed, mobile, returnUrl 
     };
     const observer = new ResizeObserver(notify);
     if (contentRef.current) observer.observe(contentRef.current);
-    mobile.addEventListener("change", notify);
     notify();
     return () => {
       observer.disconnect();
-      mobile.removeEventListener("change", notify);
+      root.removeAttribute("data-portfolio-rag-frame");
     };
   }, [portfolioEmbed]);
 
