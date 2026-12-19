@@ -110,8 +110,8 @@
 .response { margin-block:22px; }
 .dock { z-index:2; padding:12px 0 10px; background:linear-gradient(transparent,#f2f4f5 12%); }
 .conversationActions { display:flex;justify-content:flex-end;margin-bottom:8px; }
-.conversationActions button { background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--steel);border-radius:4px;text-decoration:none;color:var(--brass-ink);font:inherit;font-size:12px;cursor:pointer;padding:4px 6px; }
-.conversationActions button:not(:disabled):hover {background:var(--steel-wash);}
+.conversationActions button { background:transparent;border:0;box-shadow:none;text-decoration:none;color:var(--steel);font:inherit;font-size:12px;cursor:pointer;padding:4px 6px; }
+.conversationActions button:not(:disabled):hover {color:var(--steel-hover);text-decoration:underline;text-underline-offset:2px;}
 .conversationActions button:disabled {opacity:.45;cursor:not-allowed;}
 .conversationActions button:focus-visible {outline:2px solid var(--steel);outline-offset:2px;}
 .embedded {height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
